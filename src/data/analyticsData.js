@@ -5,12 +5,12 @@ export const HERO_DASHBOARD_DATA = {
   activeGapCount: 6,
   recommendedPrograms: 14,
   trendPoints: [
-    { label: 'May', score: 79 },
-    { label: 'Jun', score: 81 },
-    { label: 'Jul', score: 82 },
-    { label: 'Aug', score: 84 },
-    { label: 'Sep', score: 86 },
-    { label: 'Oct', score: 87.4 },
+    { label: 'May', score: 79.0, target: 80.0 },
+    { label: 'Jun', score: 81.2, target: 80.5 },
+    { label: 'Jul', score: 82.1, target: 81.2 },
+    { label: 'Aug', score: 84.3, target: 82.0 },
+    { label: 'Sep', score: 86.0, target: 82.5 },
+    { label: 'Oct', score: 87.4, target: 83.0 },
   ],
   skillOverview: [
     { skill: 'Data Literacy & Analytics', current: 86, target: 90 },

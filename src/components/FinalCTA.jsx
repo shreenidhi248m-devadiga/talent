@@ -3,9 +3,9 @@ import { ArrowRight } from 'lucide-react';
 
 export function FinalCTA({ onOpenAuth, onOpenContact }) {
   return (
-    <section className="py-20 sm:py-24 bg-[#F8FAFC]">
+    <section className="py-20 sm:py-24 bg-[#F8FAFC] dark:bg-[#081225]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-3xl bg-[#0B1B3B] px-6 py-14 sm:px-12 sm:py-16 lg:px-16 text-center shadow-[0_20px_50px_-15px_rgba(11,27,59,0.25)]">
+        <div className="relative overflow-hidden rounded-3xl bg-[#0B1B3B] dark:bg-[#0D1A30] border border-[#0B1B3B] dark:border-slate-700 px-6 py-14 sm:px-12 sm:py-16 lg:px-16 text-center shadow-[0_20px_50px_-15px_rgba(11,27,59,0.25)]">
           {/* Subtle architectural grid overlay */}
           <div
             className="absolute inset-0 opacity-10 pointer-events-none"

@@ -2,8 +2,12 @@ import React from 'react';
 
 export function Logo({ light = false, size = 'md' }) {
   const iconSize = size === 'sm' ? 'h-7 w-7' : 'h-8 w-8';
-  const textColor = light ? 'text-white' : 'text-[#0B1B3B]';
-  const subTextColor = light ? 'text-slate-400' : 'text-slate-500';
+  const textColor = light
+    ? 'text-white'
+    : 'text-[#0B1B3B] dark:text-white';
+  const subTextColor = light
+    ? 'text-slate-400'
+    : 'text-slate-500 dark:text-slate-400';
 
   return (
     <div className="inline-flex items-center gap-2.5 select-none">
@@ -11,7 +15,7 @@ export function Logo({ light = false, size = 'md' }) {
         className={`${iconSize} rounded-lg flex items-center justify-center ${
           light
             ? 'bg-white/10 border border-white/15'
-            : 'bg-[#0B1B3B] shadow-xs'
+            : 'bg-[#0B1B3B] dark:bg-[#132852] dark:border dark:border-slate-700 shadow-xs'
         }`}
         aria-hidden="true"
       >
