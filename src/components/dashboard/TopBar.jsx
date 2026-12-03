@@ -1,0 +1,188 @@
+import React, { useState, useRef, useEffect } from 'react';
+import {
+  Search,
+  Bell,
+  Calendar,
+  Menu,
+  Sun,
+  Moon,
+  X,
+  CheckCircle2,
+} from 'lucide-react';
+import { NOTIFICATIONS, EMPLOYEE_NOTIFICATIONS } from '../../data/dashboardData';
+
+export function TopBar({
+  pageTitle,
+  searchQuery,
+  onSearchChange,
+  darkMode,
+  onToggleDarkMode,
+  onOpenMobileSidebar,
+  adminUser,
+}) {
+  const isEmployee = adminUser?.role === 'employee';
+  const activeNotifications = isEmployee ? EMPLOYEE_NOTIFICATIONS : NOTIFICATIONS;
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(activeNotifications.length);
+  const notifRef = useRef(null);
+
+  useEffect(() => {
+    setUnreadCount(activeNotifications.length);
+  }, [adminUser?.role, activeNotifications.length]);
+
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (notifRef.current && !notifRef.current.contains(e.target)) {
+        setNotifOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
+
+  const formattedDate = new Intl.DateTimeFormat('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(new Date());
+
+  const initials = (adminUser?.fullName || 'Priya Nair')
+    .split(' ')
+    .map((n) => n[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  return (
+    <header className="sticky top-0 z-20 h-16 bg-white/95 dark:bg-[#0B1528]/95 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+      {/* Left: Mobile Menu Toggle + Page Title */}
+      <div className="flex items-center gap-3 min-w-0">
+        <button
+          type="button"
+          onClick={onOpenMobileSidebar}
+          className="lg:hidden p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+          aria-label="Open navigation sidebar"
+        >
+          <Menu className="w-4 h-4" />
+        </button>
+        <div className="min-w-0">
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate block">
+            {isEmployee ? 'Employee Workspace' : 'HR Admin Workspace'}
+          </span>
+        </div>
+      </div>
+
+      {/* Center/Right: Search + Date + Theme + Notifications + Admin Profile */}
+      <div className="flex items-center gap-2.5 sm:gap-3.5">
+        {/* Search Bar */}
+        <div className="relative hidden md:block w-56 lg:w-68">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Search..."
+            className="w-full pl-9 pr-8 py-1.5 text-sm bg-slate-50 dark:bg-[#081020] text-[#0F172A] dark:text-white placeholder:text-slate-400 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:bg-white dark:focus:bg-[#0D1A30] focus:ring-2 focus:ring-[#0D9488]/25 focus:border-[#0D9488] transition-all"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => onSearchChange('')}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0B1B3B] dark:hover:text-white cursor-pointer"
+              aria-label="Clear search"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+
+        {/* Current Date */}
+        <div className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#081020] border border-slate-200/80 dark:border-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300">
+          <Calendar className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#2DD4BF]" />
+          <span>{formattedDate}</span>
+        </div>
+
+        {/* Dark Mode Toggle */}
+        <button
+          type="button"
+          onClick={onToggleDarkMode}
+          className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#081020] text-slate-600 dark:text-slate-300 hover:text-[#0B1B3B] dark:hover:text-[#2DD4BF] transition-colors cursor-pointer"
+          aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+        >
+          {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+        </button>
+
+        {/* Notifications */}
+        <div className="relative" ref={notifRef}>
+          <button
+            type="button"
+            onClick={() => setNotifOpen((prev) => !prev)}
+            className="relative p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#081020] text-slate-600 dark:text-slate-300 hover:text-[#0B1B3B] dark:hover:text-white transition-colors cursor-pointer"
+            aria-label="View notifications"
+          >
+            <Bell className="w-4 h-4" />
+            {unreadCount > 0 && (
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#0D9488] ring-2 ring-white dark:ring-[#081020]" />
+            )}
+          </button>
+
+          {notifOpen && (
+            <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200 dark:border-slate-700 shadow-xl overflow-hidden z-40">
+              <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#0B1B3B] dark:text-white">
+                  Notifications
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setUnreadCount(0)}
+                  className="text-[11px] font-medium text-[#0D9488] dark:text-[#2DD4BF] hover:underline cursor-pointer"
+                >
+                  Mark all read
+                </button>
+              </div>
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                {activeNotifications.map((item) => (
+                  <div
+                    key={item.id}
+                    className="px-4 py-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors flex items-start gap-2.5"
+                  >
+                    <CheckCircle2 className="w-4 h-4 text-[#0D9488] dark:text-[#2DD4BF] shrink-0 mt-0.5" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-semibold text-[#0B1B3B] dark:text-white">
+                        {item.title}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                        {item.desc}
+                      </p>
+                      <p className="text-[10px] text-slate-400 mt-1">{item.time}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Admin Profile & Avatar */}
+        <div className="flex items-center gap-2.5 pl-2.5 border-l border-slate-200 dark:border-slate-800 shrink-0">
+          <div
+            className="w-8 h-8 rounded-full bg-[#0B1B3B] dark:bg-[#0D9488] text-white text-xs font-semibold flex items-center justify-center ring-2 ring-[#CCFBF1] dark:ring-[#0D9488]/30 shrink-0"
+            aria-hidden="true"
+          >
+            {initials}
+          </div>
+          <div className="hidden sm:block leading-tight whitespace-nowrap">
+            <p className="text-xs font-semibold text-[#0B1B3B] dark:text-white">
+              {adminUser?.fullName || (isEmployee ? 'Rohan Kulkarni' : 'Priya Nair')}
+            </p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              {adminUser?.jobTitle || (isEmployee ? 'Employee' : 'HR Admin')}
+            </p>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}

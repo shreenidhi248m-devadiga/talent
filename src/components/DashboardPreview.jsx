@@ -554,6 +554,64 @@ export function DashboardPreview() {
                 </table>
               </div>
             </div>
+
+            {/* One Sample Employee Record View */}
+            <div className="rounded-xl border border-[#0B1B3B]/25 dark:border-slate-700 bg-white dark:bg-[#0D1A30] p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0D9488] dark:text-[#2DD4BF]">
+                    Sample Employee View
+                  </span>
+                  <span className="text-xs text-slate-400">•</span>
+                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    Individual AI Assessment Record
+                  </span>
+                </div>
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F0FDFA] dark:bg-[#0D9488]/15 text-[#0F766E] dark:text-[#2DD4BF] border border-[#CCFBF1] dark:border-[#0D9488]/30">
+                  EMP-1042
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-center text-xs">
+                <div>
+                  <p className="text-slate-400 text-[11px]">Employee Name</p>
+                  <p className="font-semibold text-sm text-[#0B1B3B] dark:text-white mt-0.5">
+                    Priya Nair
+                  </p>
+                  <p className="text-slate-500 dark:text-slate-400">Bengaluru, India</p>
+                </div>
+                <div>
+                  <p className="text-slate-400 text-[11px]">Job Title &amp; Department</p>
+                  <p className="font-semibold text-[#0B1B3B] dark:text-white mt-0.5">
+                    HR Manager
+                  </p>
+                  <p className="text-slate-500 dark:text-slate-400">Human Resources</p>
+                </div>
+                <div>
+                  <p className="text-slate-400 text-[11px]">Performance Score</p>
+                  <p className="font-bold text-base text-[#0B1B3B] dark:text-white tabular-nums mt-0.5">
+                    91.4%{' '}
+                    <span className="text-[11px] font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                      (+3.8%)
+                    </span>
+                  </p>
+                </div>
+                <div>
+                  <p className="text-slate-400 text-[11px]">Identified Skill Gap</p>
+                  <p className="font-semibold text-[#0B1B3B] dark:text-white mt-0.5">
+                    Predictive Workforce Modeling
+                  </p>
+                  <p className="text-slate-500 dark:text-slate-400">74% vs. 88% role target</p>
+                </div>
+                <div>
+                  <p className="text-slate-400 text-[11px]">AI Training Match</p>
+                  <p className="font-semibold text-[#0F766E] dark:text-[#2DD4BF] mt-0.5">
+                    People Analytics &amp; Forecasting Lab
+                  </p>
+                  <p className="text-slate-500 dark:text-slate-400">Est. +11% readiness lift</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
