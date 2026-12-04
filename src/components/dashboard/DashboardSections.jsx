@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   UserPlus,
   Download,
@@ -10,38 +10,48 @@ import {
   Sparkles,
   Sun,
   Moon,
+  FileSpreadsheet,
 } from 'lucide-react';
 import {
   EMPLOYEES_DIRECTORY,
   DEPARTMENT_PERFORMANCE,
 } from '../../data/dashboardData';
+import {
+  exportReportAsExcel,
+  exportReportAsPdf,
+} from '../../utils/reportExporter';
 
 export function TrainingDetailModal({ training, onClose }) {
   const [assigned, setAssigned] = useState(false);
+
+  useEffect(() => {
+    setAssigned(false);
+  }, [training?.id]);
 
   if (!training) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1B3B]/55 dark:bg-black/70 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#0B1B3B]/55 dark:bg-black/70 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden animate-fade-up"
+        className="w-full max-w-xl rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden animate-fade-up"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-6 py-4 bg-slate-50/80 dark:bg-[#081020] border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#F0FDFA] dark:bg-[#0D9488]/15 border border-[#CCFBF1] dark:border-[#0D9488]/30 flex items-center justify-center text-[#0D9488] dark:text-[#2DD4BF]">
-              <GraduationCap className="w-4 h-4" />
+        {/* Clean Header */}
+        <div className="px-6 sm:px-7 py-5 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#F0FDFA] dark:bg-[#0D9488]/15 border border-[#CCFBF1] dark:border-[#0D9488]/30 flex items-center justify-center text-[#0D9488] dark:text-[#2DD4BF] shrink-0 mt-0.5">
+              <GraduationCap className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#0F766E] dark:text-[#2DD4BF]">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0F766E] dark:text-[#2DD4BF]">
                 {training.targetType} Training Plan
               </span>
-              <h3 className="text-base font-bold text-[#0B1B3B] dark:text-white leading-tight">
+              <h3 className="text-lg sm:text-xl font-bold text-[#0B1B3B] dark:text-white leading-snug mt-0.5">
                 {training.topic}
               </h3>
             </div>
@@ -49,81 +59,95 @@ export function TrainingDetailModal({ training, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-[#0B1B3B] dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-[#0B1B3B] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
             aria-label="Close training details"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6 space-y-4">
-          <div className="grid grid-cols-2 gap-3 text-xs">
-            <div className="rounded-xl bg-slate-50 dark:bg-[#081020] border border-slate-200/80 dark:border-slate-800 p-3">
-              <p className="text-slate-400">Assigned Target</p>
+        {/* Clean Uncluttered Body */}
+        <div className="px-6 sm:px-7 py-6 space-y-6">
+          {/* Concise Key Details Summary Bar */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pb-5 border-b border-slate-100 dark:border-slate-800 text-sm">
+            <div>
+              <p className="text-xs text-slate-400">Target</p>
               <p className="font-semibold text-[#0B1B3B] dark:text-white mt-0.5">
                 {training.target}
               </p>
             </div>
-            <div className="rounded-xl bg-slate-50 dark:bg-[#081020] border border-slate-200/80 dark:border-slate-800 p-3">
-              <p className="text-slate-400">Skill Gap Addressed</p>
+            <div>
+              <p className="text-xs text-slate-400">Skill Gap</p>
               <p className="font-semibold text-[#0B1B3B] dark:text-white mt-0.5">
                 {training.skill}
               </p>
             </div>
+            <div>
+              <p className="text-xs text-slate-400">Schedule</p>
+              <p className="font-semibold text-[#0B1B3B] dark:text-white mt-0.5">
+                {training.duration}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-slate-400">Expected Impact</p>
+              <p className="font-semibold text-[#0F766E] dark:text-[#2DD4BF] mt-0.5">
+                {training.estimatedLift}
+              </p>
+            </div>
           </div>
 
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
             {training.description}
           </p>
 
-          <div className="space-y-2">
+          {/* Clean Borderless Curriculum List */}
+          <div className="space-y-3">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Curriculum Modules
             </p>
-            <ul className="space-y-2">
-              {training.modules.map((mod) => (
+            <ul className="space-y-2.5">
+              {training.modules.map((mod, idx) => (
                 <li
                   key={mod}
-                  className="flex items-center gap-2.5 text-xs font-medium text-[#0B1B3B] dark:text-slate-200 bg-slate-50/70 dark:bg-[#081020] border border-slate-200/70 dark:border-slate-800 px-3 py-2 rounded-lg"
+                  className="flex items-center gap-3 text-sm font-medium text-[#0B1B3B] dark:text-slate-200"
                 >
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#2DD4BF] shrink-0" />
+                  <span className="w-6 h-6 rounded-full bg-[#F0FDFA] dark:bg-[#0D9488]/15 border border-[#CCFBF1] dark:border-[#0D9488]/30 text-[11px] font-semibold text-[#0F766E] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+                    {idx + 1}
+                  </span>
                   <span>{mod}</span>
                 </li>
               ))}
             </ul>
           </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-slate-500 dark:text-slate-400">
-            <span className="inline-flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#2DD4BF]" />
-              {training.duration} • {training.format}
-            </span>
-            <span className="font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
-              {training.estimatedLift}
-            </span>
-          </div>
         </div>
 
-        <div className="px-6 py-4 bg-slate-50 dark:bg-[#081020] border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-[#0B1B3B] dark:hover:text-white cursor-pointer"
-          >
-            Close
-          </button>
-          <button
-            type="button"
-            onClick={() => setAssigned(true)}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
-              assigned
-                ? 'bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] dark:border-[#0D9488]/40'
-                : 'bg-[#0B1B3B] hover:bg-[#132852] text-white dark:bg-[#0D9488] dark:hover:bg-[#0F766E]'
-            }`}
-          >
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            {assigned ? 'Training Assigned ✓' : 'Approve & Assign Training'}
-          </button>
+        {/* Clean Footer */}
+        <div className="px-6 sm:px-7 py-4 bg-slate-50/70 dark:bg-[#081020] border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <Clock className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#2DD4BF]" />
+            {training.format}
+          </span>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-[#0B1B3B] dark:hover:text-white cursor-pointer"
+            >
+              Close
+            </button>
+            <button
+              type="button"
+              onClick={() => setAssigned(true)}
+              className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer inline-flex items-center gap-2 ${
+                assigned
+                  ? 'bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] dark:border-[#0D9488]/40'
+                  : 'bg-[#0B1B3B] hover:bg-[#132852] text-white dark:bg-[#0D9488] dark:hover:bg-[#0F766E]'
+              }`}
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              {assigned ? 'Training Assigned ✓' : 'Approve & Assign'}
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -342,37 +366,62 @@ const REPORT_CARDS = [
 ];
 
 export function ReportsView() {
-  const [downloadedId, setDownloadedId] = useState(null);
+  const [downloadedKey, setDownloadedKey] = useState(null);
+
+  const handleExport = (reportId, format) => {
+    if (format === 'excel') {
+      exportReportAsExcel(reportId);
+    } else {
+      exportReportAsPdf(reportId);
+    }
+    setDownloadedKey(`${reportId}-${format}`);
+  };
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-      {REPORT_CARDS.map((rep) => (
-        <div
-          key={rep.id}
-          className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 flex flex-col justify-between gap-4 shadow-[0_1px_3px_rgba(15,23,42,0.03)]"
-        >
-          <div className="space-y-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#F0FDFA] dark:bg-[#0D9488]/15 border border-[#CCFBF1] dark:border-[#0D9488]/30 flex items-center justify-center text-[#0D9488] dark:text-[#2DD4BF]">
-              <FileText className="w-4 h-4" />
+      {REPORT_CARDS.map((rep) => {
+        const isExcelDone = downloadedKey === `${rep.id}-excel`;
+        const isPdfDone = downloadedKey === `${rep.id}-pdf`;
+
+        return (
+          <div
+            key={rep.id}
+            className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 flex flex-col justify-between gap-4 shadow-[0_1px_3px_rgba(15,23,42,0.03)]"
+          >
+            <div className="space-y-2.5">
+              <div className="w-9 h-9 rounded-xl bg-[#F0FDFA] dark:bg-[#0D9488]/15 border border-[#CCFBF1] dark:border-[#0D9488]/30 flex items-center justify-center text-[#0D9488] dark:text-[#2DD4BF]">
+                <FileText className="w-4 h-4" />
+              </div>
+              <h3 className="text-sm font-semibold text-[#0B1B3B] dark:text-white leading-snug">
+                {rep.title}
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{rep.scope}</p>
             </div>
-            <h3 className="text-sm font-semibold text-[#0B1B3B] dark:text-white leading-snug">
-              {rep.title}
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">{rep.scope}</p>
+
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] text-slate-400">{rep.updated}</span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleExport(rep.id, 'excel')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF] bg-[#F0FDFA] dark:bg-[#0D9488]/15 hover:bg-[#CCFBF1] dark:hover:bg-[#0D9488]/25 border border-[#99F6E4] dark:border-[#0D9488]/35 transition-colors cursor-pointer"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5" />
+                  {isExcelDone ? 'Excel ✓' : 'Excel'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleExport(rep.id, 'pdf')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#0B1B3B] hover:bg-[#132852] dark:bg-[#0D9488] dark:hover:bg-[#0F766E] transition-colors cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  {isPdfDone ? 'PDF ✓' : 'PDF'}
+                </button>
+              </div>
+            </div>
           </div>
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-            <span className="text-[11px] text-slate-400">{rep.updated}</span>
-            <button
-              type="button"
-              onClick={() => setDownloadedId(rep.id)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#0B1B3B] hover:bg-[#132852] dark:bg-[#0D9488] dark:hover:bg-[#0F766E] cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" />
-              {downloadedId === rep.id ? 'Exported ✓' : 'Export CSV'}
-            </button>
-          </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

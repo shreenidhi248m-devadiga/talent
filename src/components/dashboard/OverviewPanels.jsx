@@ -112,34 +112,34 @@ export function DepartmentPerformanceTable({ searchQuery = '' }) {
 
 export function AiInsightsPanel() {
   return (
-    <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
-      <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-slate-100 dark:border-slate-800">
+    <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+      <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-[#0D9488] dark:text-[#2DD4BF]" />
-          <h3 className="text-[15px] font-semibold text-[#0B1B3B] dark:text-white">
+          <h3 className="text-base font-semibold text-[#0B1B3B] dark:text-white">
             AI Workforce Insights
           </h3>
         </div>
-        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F0FDFA] dark:bg-[#0D9488]/15 text-[#0F766E] dark:text-[#2DD4BF] border border-[#CCFBF1] dark:border-[#0D9488]/30">
+        <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#F0FDFA] dark:bg-[#0D9488]/15 text-[#0F766E] dark:text-[#2DD4BF] border border-[#CCFBF1] dark:border-[#0D9488]/30">
           Live
         </span>
       </div>
 
-      <div className="mt-4 space-y-3">
+      <div className="mt-4 space-y-3.5">
         {AI_INSIGHTS.map((insight) => (
           <div
             key={insight.id}
-            className="rounded-xl bg-slate-50/80 dark:bg-[#081020] border border-slate-200/80 dark:border-slate-800 p-3.5 space-y-1"
+            className="rounded-xl bg-slate-50/80 dark:bg-[#081020] border border-slate-200/80 dark:border-slate-800 p-4 space-y-1.5"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#0B1B3B] dark:text-white">
+              <span className="text-sm font-semibold text-[#0B1B3B] dark:text-white">
                 {insight.category}
               </span>
-              <span className="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white dark:bg-[#0D1A30] text-[#0F766E] dark:text-[#2DD4BF] border border-slate-200 dark:border-slate-700">
+              <span className="shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-white dark:bg-[#0D1A30] text-[#0F766E] dark:text-[#2DD4BF] border border-slate-200 dark:border-slate-700">
                 {insight.metric}
               </span>
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
               {insight.summary}
             </p>
           </div>
@@ -163,51 +163,51 @@ export function TrainingRecommendationsGrid({
   );
 
   return (
-    <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+    <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
       <div className="flex items-center justify-between gap-2 mb-4">
         <div className="flex items-center gap-2">
           <GraduationCap className="w-4 h-4 text-[#0D9488] dark:text-[#2DD4BF]" />
-          <h3 className="text-[15px] font-semibold text-[#0B1B3B] dark:text-white">
+          <h3 className="text-base font-semibold text-[#0B1B3B] dark:text-white">
             Training Recommendations
           </h3>
         </div>
-        <span className="text-[11px] font-medium text-slate-400">
+        <span className="text-xs font-medium text-slate-400">
           {items.length} Matches
         </span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {items.map((rec) => (
           <div
             key={rec.id}
-            className="rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-slate-50/60 dark:bg-[#081020] p-4 flex flex-col justify-between gap-3.5 hover:border-[#0D9488]/60 transition-colors"
+            className="rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-slate-50/60 dark:bg-[#081020] p-4 flex flex-col justify-between gap-4 hover:border-[#0D9488]/60 transition-colors"
           >
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2 text-[11px]">
+              <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
                   {rec.target}
                 </span>
                 <span className="text-slate-400">{rec.duration}</span>
               </div>
-              <p className="text-xs font-semibold text-[#0B1B3B] dark:text-white">
+              <p className="text-sm font-semibold text-[#0B1B3B] dark:text-white leading-snug">
                 {rec.topic}
               </p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Gap: {rec.skill}
               </p>
             </div>
 
-            <div className="pt-2.5 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+            <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
                 {rec.estimatedLift}
               </span>
               <button
                 type="button"
                 onClick={() => onSelectTraining(rec)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-white bg-[#0B1B3B] hover:bg-[#132852] dark:bg-[#0D9488] dark:hover:bg-[#0F766E] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#0B1B3B] hover:bg-[#132852] dark:bg-[#0D9488] dark:hover:bg-[#0F766E] transition-colors cursor-pointer"
               >
                 View Details
-                <ArrowRight className="w-3 h-3" />
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
@@ -226,32 +226,32 @@ const ACTIVITY_ICONS = {
 
 export function RecentActivitiesFeed() {
   return (
-    <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
-      <div className="pb-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-        <h3 className="text-[15px] font-semibold text-[#0B1B3B] dark:text-white">
+    <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+      <div className="pb-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 className="text-base font-semibold text-[#0B1B3B] dark:text-white">
           Recent Activities
         </h3>
-        <span className="text-[11px] font-medium text-slate-400">Latest</span>
+        <span className="text-xs font-medium text-slate-400">Latest</span>
       </div>
 
-      <div className="mt-4 space-y-3.5">
+      <div className="mt-4 space-y-4">
         {RECENT_ACTIVITIES.map((act) => {
           const Icon = ACTIVITY_ICONS[act.type] || CheckCircle2;
           return (
             <div key={act.id} className="flex items-start gap-3">
-              <div className="w-7 h-7 rounded-lg bg-[#F0FDFA] dark:bg-[#0D9488]/15 border border-[#CCFBF1] dark:border-[#0D9488]/30 flex items-center justify-center text-[#0D9488] dark:text-[#2DD4BF] shrink-0 mt-0.5">
-                <Icon className="w-3.5 h-3.5" />
+              <div className="w-8 h-8 rounded-lg bg-[#F0FDFA] dark:bg-[#0D9488]/15 border border-[#CCFBF1] dark:border-[#0D9488]/30 flex items-center justify-center text-[#0D9488] dark:text-[#2DD4BF] shrink-0 mt-0.5">
+                <Icon className="w-4 h-4" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-[#0B1B3B] dark:text-white">
+                  <p className="text-sm font-semibold text-[#0B1B3B] dark:text-white">
                     {act.action}
                   </p>
-                  <span className="text-[10px] text-slate-400 whitespace-nowrap">
+                  <span className="text-xs text-slate-400 whitespace-nowrap">
                     {act.time}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">
                   {act.detail}
                 </p>
               </div>
