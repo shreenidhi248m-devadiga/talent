@@ -29,9 +29,23 @@ import {
 } from './components/dashboard/EmployeeDashboardView';
 import { LoginScreen } from './components/dashboard/LoginScreen';
 import { WorkforceAiAssistant } from './components/dashboard/WorkforceAiAssistant';
+import { Navbar } from './components/Navbar';
+import { Hero } from './components/Hero';
+import { Features } from './components/Features';
+import { HowItWorks } from './components/HowItWorks';
+import { DashboardPreview } from './components/DashboardPreview';
+import { Benefits } from './components/Benefits';
+import { FinalCTA } from './components/FinalCTA';
+import { Footer } from './components/Footer';
+import { ContactModal, LegalModal } from './components/Modals';
+import { LandingAiAssistant } from './components/LandingAiAssistant';
 
 export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(true);
+  const [activeView, setActiveView] = useState('dashboard'); // 'dashboard' | 'auth' | 'landing'
+  const [authInitialMode, setAuthInitialMode] = useState('login'); // 'login' | 'register'
+  const [contactOpen, setContactOpen] = useState(false);
+  const [legalType, setLegalType] = useState(null); // 'privacy' | 'terms' | null
   const [currentUser, setCurrentUser] = useState({
     role: 'admin',
     fullName: 'Priya Nair',
@@ -69,16 +83,71 @@ export default function App() {
     }
   }, [darkMode]);
 
-  if (!isAuthenticated) {
+  const handleGoHome = () => {
+    setMobileSidebarOpen(false);
+    setActiveView('landing');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const handleOpenAuth = (mode) => {
+    setAuthInitialMode(mode === 'signup' || mode === 'register' ? 'register' : 'login');
+    setActiveView('auth');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  if (activeView === 'landing') {
+    return (
+      <div className="min-h-screen flex flex-col bg-white dark:bg-[#060E1F] text-[#0F172A] dark:text-slate-100 transition-colors duration-200">
+        <Navbar
+          darkMode={darkMode}
+          onToggleDarkMode={() => setDarkMode((prev) => !prev)}
+          onOpenAuth={handleOpenAuth}
+          onOpenContact={() => setContactOpen(true)}
+          onGoToDashboard={() => setActiveView('dashboard')}
+          isAuthenticated={isAuthenticated}
+          contactOpen={contactOpen}
+        />
+
+        <main className="flex-1">
+          <Hero onOpenAuth={handleOpenAuth} />
+          <Features />
+          <HowItWorks />
+          <DashboardPreview />
+          <Benefits onOpenContact={() => setContactOpen(true)} />
+          <FinalCTA
+            onOpenAuth={handleOpenAuth}
+            onOpenContact={() => setContactOpen(true)}
+          />
+        </main>
+
+        <Footer
+          onOpenContact={() => setContactOpen(true)}
+          onOpenLegal={(type) => setLegalType(type)}
+          onOpenAuth={handleOpenAuth}
+        />
+
+        {contactOpen && <ContactModal onClose={() => setContactOpen(false)} />}
+
+        {legalType && <LegalModal type={legalType} onClose={() => setLegalType(null)} />}
+
+        <LandingAiAssistant />
+      </div>
+    );
+  }
+
+  if (activeView === 'auth' || !isAuthenticated) {
     return (
       <LoginScreen
         darkMode={darkMode}
         onToggleDarkMode={() => setDarkMode((prev) => !prev)}
+        onGoHome={handleGoHome}
+        initialMode={authInitialMode}
         onLogin={(user) => {
           setCurrentUser(user);
           setActiveTab('dashboard');
           setSearchQuery('');
           setIsAuthenticated(true);
+          setActiveView('dashboard');
         }}
       />
     );
@@ -261,7 +330,12 @@ export default function App() {
         role={currentUser.role}
         activeTab={activeTab}
         onSelectTab={(tab) => setActiveTab(tab)}
-        onLogout={() => setIsAuthenticated(false)}
+        onGoHome={handleGoHome}
+        onLogout={() => {
+          setIsAuthenticated(false);
+          setAuthInitialMode('login');
+          setActiveView('auth');
+        }}
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
@@ -274,6 +348,7 @@ export default function App() {
           darkMode={darkMode}
           onToggleDarkMode={() => setDarkMode((prev) => !prev)}
           onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
+          onGoHome={handleGoHome}
           adminUser={currentUser}
         />
 

@@ -8,6 +8,7 @@ import {
   GraduationCap,
   FileBarChart,
   Settings,
+  Home,
   LogOut,
   X,
 } from 'lucide-react';
@@ -37,6 +38,7 @@ export function Sidebar({
   role = 'admin',
   activeTab,
   onSelectTab,
+  onGoHome,
   onLogout,
   mobileOpen,
   onCloseMobile,
@@ -49,7 +51,22 @@ export function Sidebar({
       <div className="space-y-6">
         {/* Brand Logo */}
         <div className="px-2 flex items-center justify-between">
-          <Logo size="lg" />
+          {onGoHome ? (
+            <button
+              type="button"
+              onClick={() => {
+                onCloseMobile();
+                onGoHome();
+              }}
+              className="text-left rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] cursor-pointer"
+              aria-label="Go to TalentMetric landing page"
+              title="Go to landing page"
+            >
+              <Logo size="lg" />
+            </button>
+          ) : (
+            <Logo size="lg" />
+          )}
           <button
             type="button"
             onClick={onCloseMobile}
@@ -101,8 +118,21 @@ export function Sidebar({
         </nav>
       </div>
 
-      {/* Bottom Logout Item */}
-      <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800">
+      {/* Bottom Home & Logout Items */}
+      <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 space-y-1">
+        {onGoHome && (
+          <button
+            type="button"
+            onClick={() => {
+              onCloseMobile();
+              onGoHome();
+            }}
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-[#0B1B3B] dark:hover:text-white transition-colors cursor-pointer"
+          >
+            <Home className="w-4 h-4 shrink-0 text-[#0D9488] dark:text-[#2DD4BF]" strokeWidth={1.9} />
+            <span>Home</span>
+          </button>
+        )}
         <button
           type="button"
           onClick={onLogout}

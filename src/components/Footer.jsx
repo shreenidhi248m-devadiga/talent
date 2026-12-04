@@ -7,7 +7,7 @@ export function Footer({ onOpenContact, onOpenLegal, onOpenAuth }) {
       id="contact"
       className="bg-white dark:bg-[#060E1F] border-t border-slate-200 dark:border-slate-800"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12">
           {/* Brand Column */}
           <div className="md:col-span-5 space-y-4">

@@ -8,6 +8,7 @@ import {
   Moon,
   X,
   CheckCircle2,
+  Home,
 } from 'lucide-react';
 import { NOTIFICATIONS, EMPLOYEE_NOTIFICATIONS } from '../../data/dashboardData';
 
@@ -18,6 +19,7 @@ export function TopBar({
   darkMode,
   onToggleDarkMode,
   onOpenMobileSidebar,
+  onGoHome,
   adminUser,
 }) {
   const isEmployee = adminUser?.role === 'employee';
@@ -102,6 +104,20 @@ export function TopBar({
           <Calendar className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#2DD4BF]" />
           <span>{formattedDate}</span>
         </div>
+
+        {/* Home (Landing Page) Button */}
+        {onGoHome && (
+          <button
+            type="button"
+            onClick={onGoHome}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#081020] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-[#0D9488] dark:hover:text-[#2DD4BF] hover:border-[#0D9488]/40 transition-colors cursor-pointer"
+            aria-label="Go to landing page"
+            title="Go to landing page"
+          >
+            <Home className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#2DD4BF]" />
+            <span className="hidden sm:inline">Home</span>
+          </button>
+        )}
 
         {/* Dark Mode Toggle */}
         <button

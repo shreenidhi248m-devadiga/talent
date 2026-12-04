@@ -19,6 +19,7 @@ import {
   Check,
   ShieldCheck,
   UserCheck,
+  Home,
 } from 'lucide-react';
 import { Logo } from '../Logo';
 
@@ -98,14 +99,24 @@ const REGISTRATION_STEPS = [
   { id: 3, label: 'Security' },
 ];
 
-export function LoginScreen({ darkMode, onToggleDarkMode, onLogin }) {
-  const [authMode, setAuthMode] = useState('login'); // 'login' | 'register'
+export function LoginScreen({
+  darkMode,
+  onToggleDarkMode,
+  onLogin,
+  onGoHome,
+  initialMode = 'login',
+}) {
+  const [authMode, setAuthMode] = useState(initialMode); // 'login' | 'register'
   const [accountRole, setAccountRole] = useState('admin'); // 'employee' | 'admin'
   const [step, setStep] = useState(1);
   const [showPassword, setShowPassword] = useState(false);
   const [passwordError, setPasswordError] = useState('');
   const [sampleApplied, setSampleApplied] = useState(false);
   const [form, setForm] = useState(INITIAL_FORM);
+
+  useEffect(() => {
+    setAuthMode(initialMode);
+  }, [initialMode]);
 
   useEffect(() => {
     setStep(1);
@@ -160,15 +171,41 @@ export function LoginScreen({ darkMode, onToggleDarkMode, onLogin }) {
   return (
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#060E1F] flex flex-col justify-between p-4 sm:p-6">
       <div className="flex items-center justify-between max-w-5xl w-full mx-auto">
-        <Logo size="lg" />
-        <button
-          type="button"
-          onClick={onToggleDarkMode}
-          className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1528] text-slate-600 dark:text-slate-300 hover:text-[#0B1B3B] dark:hover:text-[#2DD4BF] cursor-pointer"
-          aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-        >
-          {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-        </button>
+        {onGoHome ? (
+          <button
+            type="button"
+            onClick={onGoHome}
+            className="text-left rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] cursor-pointer"
+            aria-label="Go to TalentMetric landing page"
+            title="Go to landing page"
+          >
+            <Logo size="lg" />
+          </button>
+        ) : (
+          <Logo size="lg" />
+        )}
+        <div className="flex items-center gap-2">
+          {onGoHome && (
+            <button
+              type="button"
+              onClick={onGoHome}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1528] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-[#0D9488] dark:hover:text-[#2DD4BF] hover:border-[#0D9488]/40 transition-colors cursor-pointer"
+              aria-label="Go to landing page"
+              title="Go to landing page"
+            >
+              <Home className="w-4 h-4 text-[#0D9488] dark:text-[#2DD4BF]" />
+              <span>Home</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onToggleDarkMode}
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1528] text-slate-600 dark:text-slate-300 hover:text-[#0B1B3B] dark:hover:text-[#2DD4BF] cursor-pointer"
+            aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+        </div>
       </div>
 
       <div
