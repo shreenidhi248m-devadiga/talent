@@ -3,10 +3,11 @@ import {
   MessageSquareWarning,
   X,
   CheckCircle2,
-  Clock,
   AlertCircle,
   Send,
   Plus,
+  ChevronDown,
+  ChevronRight,
 } from 'lucide-react';
 
 const COMPLAINT_CATEGORIES = [
@@ -242,6 +243,7 @@ export function AdminComplaintsView({
   onUpdateStatus,
 }) {
   const [statusFilter, setStatusFilter] = useState('All');
+  const [expandedId, setExpandedId] = useState(null);
   const [replyDrafts, setReplyDrafts] = useState({});
 
   const q = searchQuery.trim().toLowerCase();
@@ -258,90 +260,89 @@ export function AdminComplaintsView({
     return matchesStatus && matchesQuery;
   });
 
-  const openCount = complaints.filter((c) => c.status === 'Open').length;
-  const reviewCount = complaints.filter((c) => c.status === 'In Review').length;
-  const resolvedCount = complaints.filter((c) => c.status === 'Resolved').length;
-
   return (
-    <div className="space-y-6">
-      {/* Summary Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-4">
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Total Complaints
-          </span>
-          <p className="mt-2 text-2xl font-bold text-[#0B1B3B] dark:text-white tabular-nums">
-            {complaints.length}
+    <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+      <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-semibold text-[#0B1B3B] dark:text-white">
+            Employee Complaint List ({filtered.length})
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Click a complaint to view full details and update its state
           </p>
         </div>
-        <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-4">
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Open</span>
-          <p className="mt-2 text-2xl font-bold text-amber-600 dark:text-amber-400 tabular-nums">
-            {openCount}
-          </p>
-        </div>
-        <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-4">
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            In Review
-          </span>
-          <p className="mt-2 text-2xl font-bold text-sky-600 dark:text-sky-400 tabular-nums">
-            {reviewCount}
-          </p>
-        </div>
-        <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-4">
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Resolved
-          </span>
-          <p className="mt-2 text-2xl font-bold text-[#0F766E] dark:text-[#2DD4BF] tabular-nums">
-            {resolvedCount}
-          </p>
+
+        <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-[#081020] border border-slate-200/80 dark:border-slate-800">
+          {['All', 'Open', 'In Review', 'Resolved'].map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setStatusFilter(tab)}
+              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                statusFilter === tab
+                  ? 'bg-[#0B1B3B] text-white dark:bg-[#0D9488]'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-[#0B1B3B] dark:hover:text-white'
+              }`}
+            >
+              {tab}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Filter Pills + List */}
-      <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 className="text-sm font-semibold text-[#0B1B3B] dark:text-white">
-              Employee Complaint List
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Review, respond, and update resolution status for submitted complaints
-            </p>
-          </div>
-          <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-[#081020] border border-slate-200/80 dark:border-slate-800">
-            {['All', 'Open', 'In Review', 'Resolved'].map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setStatusFilter(tab)}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                  statusFilter === tab
-                    ? 'bg-[#0B1B3B] text-white dark:bg-[#0D9488]'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-[#0B1B3B] dark:hover:text-white'
-                }`}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
+      {filtered.length === 0 ? (
+        <div className="p-10 text-center text-sm text-slate-500 dark:text-slate-400">
+          No complaints match the current filter.
         </div>
+      ) : (
+        <div className="divide-y divide-slate-100 dark:divide-slate-800">
+          {filtered.map((item) => {
+            const isExpanded = expandedId === item.id;
+            const draft = replyDrafts[item.id] ?? item.adminNote ?? '';
+            return (
+              <div key={item.id}>
+                {/* Simple Summary Row */}
+                <button
+                  type="button"
+                  onClick={() => setExpandedId(isExpanded ? null : item.id)}
+                  aria-expanded={isExpanded}
+                  className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    {isExpanded ? (
+                      <ChevronDown className="w-4 h-4 text-[#0D9488] dark:text-[#2DD4BF] shrink-0" />
+                    ) : (
+                      <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                    )}
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-[#0B1B3B] dark:text-white truncate">
+                        {item.subject}
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                        {item.employeeName} ({item.department}) • {item.createdAt}
+                      </p>
+                    </div>
+                  </div>
 
-        {filtered.length === 0 ? (
-          <div className="p-10 text-center text-sm text-slate-500 dark:text-slate-400">
-            No complaints match the current filter.
-          </div>
-        ) : (
-          <div className="divide-y divide-slate-100 dark:divide-slate-800">
-            {filtered.map((item) => {
-              const draft = replyDrafts[item.id] ?? item.adminNote ?? '';
-              return (
-                <div key={item.id} className="p-5 space-y-3">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[11px] font-semibold text-slate-400 tabular-nums">
+                  <span
+                    className={`shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+                      STATUS_STYLES[item.status] || STATUS_STYLES.Open
+                    }`}
+                  >
+                    {item.status}
+                  </span>
+                </button>
+
+                {/* Expanded Full Details (Only shown when clicked) */}
+                {isExpanded && (
+                  <div className="px-5 pb-5 pt-1 pl-12 space-y-3.5 bg-slate-50/40 dark:bg-[#081020]/60 border-t border-slate-100 dark:border-slate-800/70">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="font-semibold text-slate-400 tabular-nums">
                           {item.id}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-white dark:bg-[#0B1528] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-medium">
+                          {item.category}
                         </span>
                         <span
                           className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
@@ -350,76 +351,60 @@ export function AdminComplaintsView({
                         >
                           {item.priority} Priority
                         </span>
-                        <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                          {item.category}
+                        <span className="text-slate-500 dark:text-slate-400">
+                          ID: {item.employeeId}
                         </span>
                       </div>
-                      <h4 className="text-sm font-bold text-[#0B1B3B] dark:text-white">
-                        {item.subject}
-                      </h4>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
-                        Submitted by{' '}
-                        <strong className="text-[#0B1B3B] dark:text-slate-200">
-                          {item.employeeName}
-                        </strong>{' '}
-                        ({item.employeeId} • {item.department}) • {item.createdAt}
-                      </p>
+
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-slate-500 dark:text-slate-400">State:</span>
+                        <select
+                          value={item.status}
+                          onChange={(e) =>
+                            onUpdateStatus(item.id, e.target.value, draft)
+                          }
+                          aria-label={`Change state for ${item.subject}`}
+                          className="px-2.5 py-1 text-xs font-semibold bg-white dark:bg-[#0B1528] text-[#0B1B3B] dark:text-white border border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer"
+                        >
+                          <option value="Open">Open</option>
+                          <option value="In Review">In Review</option>
+                          <option value="Resolved">Resolved</option>
+                        </select>
+                      </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
-                          STATUS_STYLES[item.status] || STATUS_STYLES.Open
-                        }`}
-                      >
-                        {item.status}
-                      </span>
-                      <select
-                        value={item.status}
+                    <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed bg-white dark:bg-[#0B1528] rounded-xl p-4 border border-slate-200/80 dark:border-slate-800">
+                      {item.description}
+                    </p>
+
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                      <input
+                        type="text"
+                        value={draft}
                         onChange={(e) =>
-                          onUpdateStatus(item.id, e.target.value, draft)
+                          setReplyDrafts((prev) => ({
+                            ...prev,
+                            [item.id]: e.target.value,
+                          }))
                         }
-                        aria-label={`Change status for ${item.subject}`}
-                        className="px-2.5 py-1 text-xs font-medium bg-slate-50 dark:bg-[#081020] text-[#0B1B3B] dark:text-white border border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer"
+                        placeholder="Add HR Admin note..."
+                        className="flex-1 px-3 py-2 text-xs bg-white dark:bg-[#0B1528] text-[#0F172A] dark:text-white placeholder:text-slate-400 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:border-[#0D9488]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => onUpdateStatus(item.id, item.status, draft)}
+                        className="px-4 py-2 text-xs font-semibold text-white bg-[#0B1B3B] hover:bg-[#132852] dark:bg-[#0D9488] dark:hover:bg-[#0F766E] rounded-lg transition-colors cursor-pointer"
                       >
-                        <option value="Open">Open</option>
-                        <option value="In Review">In Review</option>
-                        <option value="Resolved">Resolved</option>
-                      </select>
+                        Save Note
+                      </button>
                     </div>
                   </div>
-
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed bg-slate-50/70 dark:bg-[#081020] rounded-xl p-3.5 border border-slate-200/70 dark:border-slate-800">
-                    {item.description}
-                  </p>
-
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                    <input
-                      type="text"
-                      value={draft}
-                      onChange={(e) =>
-                        setReplyDrafts((prev) => ({
-                          ...prev,
-                          [item.id]: e.target.value,
-                        }))
-                      }
-                      placeholder="Add HR Admin resolution note..."
-                      className="flex-1 px-3 py-1.5 text-xs bg-slate-50 dark:bg-[#081020] text-[#0F172A] dark:text-white placeholder:text-slate-400 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:border-[#0D9488]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => onUpdateStatus(item.id, item.status, draft)}
-                      className="px-3.5 py-1.5 text-xs font-semibold text-white bg-[#0B1B3B] hover:bg-[#132852] dark:bg-[#0D9488] dark:hover:bg-[#0F766E] rounded-lg transition-colors cursor-pointer"
-                    >
-                      Save Note
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
@@ -429,6 +414,8 @@ export function EmployeeComplaintsView({
   currentUser,
   onOpenComplaintModal,
 }) {
+  const [expandedId, setExpandedId] = useState(null);
+
   const myComplaints = complaints.filter(
     (c) =>
       c.submittedByEmail === currentUser?.email ||
@@ -437,87 +424,104 @@ export function EmployeeComplaintsView({
   );
 
   return (
-    <div className="space-y-5">
-      <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h3 className="text-sm font-semibold text-[#0B1B3B] dark:text-white">
-            My Submitted Complaints
-          </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Track the status and HR Admin notes for complaints you have filed
-          </p>
+    <div className="space-y-4">
+      <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-semibold text-[#0B1B3B] dark:text-white">
+              My Complaints ({myComplaints.length})
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Click any complaint to view full details and its current state
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenComplaintModal}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#0B1B3B] hover:bg-[#132852] dark:bg-[#0D9488] dark:hover:bg-[#0F766E] transition-colors cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            New Complaint
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={onOpenComplaintModal}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#0B1B3B] hover:bg-[#132852] dark:bg-[#0D9488] dark:hover:bg-[#0F766E] transition-colors cursor-pointer"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          New Complaint
-        </button>
-      </div>
 
-      {myComplaints.length === 0 ? (
-        <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-10 text-center space-y-3">
-          <AlertCircle className="w-8 h-8 text-slate-400 mx-auto" />
-          <p className="text-sm font-medium text-[#0B1B3B] dark:text-white">
-            You haven’t submitted any complaints yet.
-          </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Click the Complaint button in the top bar or above whenever you need to raise an issue with HR Admin.
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-3.5">
-          {myComplaints.map((item) => (
-            <div
-              key={item.id}
-              className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 space-y-2.5"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] font-semibold text-slate-400 tabular-nums">
-                    {item.id}
-                  </span>
-                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                    {item.category}
-                  </span>
-                  <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
-                      PRIORITY_STYLES[item.priority] || PRIORITY_STYLES.Medium
-                    }`}
+        {myComplaints.length === 0 ? (
+          <div className="p-10 text-center space-y-2.5">
+            <AlertCircle className="w-7 h-7 text-slate-400 mx-auto" />
+            <p className="text-sm font-medium text-[#0B1B3B] dark:text-white">
+              No complaints submitted yet.
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Use the Complaint button in the top bar or New Complaint above to send one to HR Admin.
+            </p>
+          </div>
+        ) : (
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            {myComplaints.map((item) => {
+              const isExpanded = expandedId === item.id;
+              return (
+                <div key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => setExpandedId(isExpanded ? null : item.id)}
+                    aria-expanded={isExpanded}
+                    className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors cursor-pointer"
                   >
-                    {item.priority}
-                  </span>
+                    <div className="flex items-center gap-3 min-w-0">
+                      {isExpanded ? (
+                        <ChevronDown className="w-4 h-4 text-[#0D9488] dark:text-[#2DD4BF] shrink-0" />
+                      ) : (
+                        <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                      )}
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-[#0B1B3B] dark:text-white truncate">
+                          {item.subject}
+                        </p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                          {item.category} • {item.createdAt}
+                        </p>
+                      </div>
+                    </div>
+
+                    <span
+                      className={`shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+                        STATUS_STYLES[item.status] || STATUS_STYLES.Open
+                      }`}
+                    >
+                      {item.status}
+                    </span>
+                  </button>
+
+                  {isExpanded && (
+                    <div className="px-5 pb-5 pt-2 pl-12 space-y-3 bg-slate-50/40 dark:bg-[#081020]/60 border-t border-slate-100 dark:border-slate-800/70">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="font-semibold text-slate-400 tabular-nums">
+                          {item.id}
+                        </span>
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
+                            PRIORITY_STYLES[item.priority] || PRIORITY_STYLES.Medium
+                          }`}
+                        >
+                          {item.priority} Priority
+                        </span>
+                      </div>
+                      <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed bg-white dark:bg-[#0B1528] rounded-xl p-4 border border-slate-200/80 dark:border-slate-800">
+                        {item.description}
+                      </p>
+                      {item.adminNote && (
+                        <div className="rounded-xl bg-[#F0FDFA] dark:bg-[#0D9488]/15 border border-[#CCFBF1] dark:border-[#0D9488]/30 px-3.5 py-2.5 text-xs text-[#0F766E] dark:text-[#2DD4BF]">
+                          <strong>HR Admin Note:</strong> {item.adminNote}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
-                <span
-                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
-                    STATUS_STYLES[item.status] || STATUS_STYLES.Open
-                  }`}
-                >
-                  <Clock className="w-3 h-3" />
-                  {item.status}
-                </span>
-              </div>
-
-              <h4 className="text-sm font-bold text-[#0B1B3B] dark:text-white">
-                {item.subject}
-              </h4>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                {item.description}
-              </p>
-
-              {item.adminNote && (
-                <div className="rounded-xl bg-[#F0FDFA] dark:bg-[#0D9488]/15 border border-[#CCFBF1] dark:border-[#0D9488]/30 px-3.5 py-2.5 text-xs text-[#0F766E] dark:text-[#2DD4BF]">
-                  <strong>HR Admin Note:</strong> {item.adminNote}
-                </div>
-              )}
-
-              <p className="text-[11px] text-slate-400">Submitted {item.createdAt}</p>
-            </div>
-          ))}
-        </div>
-      )}
+              );
+            })}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
