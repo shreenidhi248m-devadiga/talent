@@ -7,6 +7,7 @@ import {
   Sparkles,
   GraduationCap,
   FileBarChart,
+  MessageSquareWarning,
   Settings,
   Home,
   LogOut,
@@ -21,6 +22,7 @@ export const ADMIN_SIDEBAR_ITEMS = [
   { id: 'skill-gaps', label: 'Skill Gap Analysis', icon: Target },
   { id: 'ai-insights', label: 'AI Workforce Insights', icon: Sparkles },
   { id: 'training', label: 'Training Recommendations', icon: GraduationCap },
+  { id: 'complaints', label: 'Complaints', icon: MessageSquareWarning },
   { id: 'reports', label: 'Reports', icon: FileBarChart },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
@@ -31,6 +33,7 @@ export const EMPLOYEE_SIDEBAR_ITEMS = [
   { id: 'skill-gaps', label: 'My Skill Gaps', icon: Target },
   { id: 'ai-insights', label: 'AI Career Insights', icon: Sparkles },
   { id: 'training', label: 'My Training', icon: GraduationCap },
+  { id: 'complaints', label: 'My Complaints', icon: MessageSquareWarning },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -40,6 +43,7 @@ export function Sidebar({
   onSelectTab,
   onGoHome,
   onLogout,
+  openComplaintsCount = 0,
   mobileOpen,
   onCloseMobile,
 }) {
@@ -111,7 +115,18 @@ export function Sidebar({
                   }`}
                   strokeWidth={1.9}
                 />
-                <span className="truncate">{item.label}</span>
+                <span className="truncate flex-1">{item.label}</span>
+                {role !== 'employee' && item.id === 'complaints' && openComplaintsCount > 0 && (
+                  <span
+                    className={`px-1.5 py-0.5 text-[10px] font-bold rounded-full tabular-nums ${
+                      active
+                        ? 'bg-white/20 text-white'
+                        : 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
+                    }`}
+                  >
+                    {openComplaintsCount}
+                  </span>
+                )}
               </button>
             );
           })}

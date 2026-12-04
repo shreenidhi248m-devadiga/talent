@@ -29,6 +29,11 @@ import {
 } from './components/dashboard/EmployeeDashboardView';
 import { LoginScreen } from './components/dashboard/LoginScreen';
 import { WorkforceAiAssistant } from './components/dashboard/WorkforceAiAssistant';
+import {
+  ComplaintModal,
+  AdminComplaintsView,
+  EmployeeComplaintsView,
+} from './components/dashboard/ComplaintsSection';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { Features } from './components/Features';
@@ -40,12 +45,58 @@ import { Footer } from './components/Footer';
 import { ContactModal, LegalModal } from './components/Modals';
 import { LandingAiAssistant } from './components/LandingAiAssistant';
 
+const INITIAL_COMPLAINTS = [
+  {
+    id: 'CMP-201',
+    subject: 'Staging Cluster Access Delays',
+    category: 'IT & Tools Support',
+    priority: 'Medium',
+    status: 'In Review',
+    description:
+      'CI/CD runner permissions for the new Kubernetes staging namespace have been pending approval for 4 days.',
+    employeeName: 'Meera Iyer',
+    employeeId: 'EMP-1249',
+    department: 'IT',
+    submittedByEmail: 'meera.iyer@northstar.io',
+    createdAt: '2h ago',
+    adminNote: 'IT Infrastructure team notified to provision RBAC role today.',
+  },
+  {
+    id: 'CMP-200',
+    subject: 'Q4 Territory Quota Calibration Clarification',
+    category: 'Compensation & Benefits',
+    priority: 'High',
+    status: 'Open',
+    description:
+      'Requesting HR and Sales Ops review of enterprise account reassignment impact on Q4 attainment targets.',
+    employeeName: 'Vikram Sharma',
+    employeeId: 'EMP-1156',
+    department: 'Sales',
+    submittedByEmail: 'vikram.s@northstar.io',
+    createdAt: 'Yesterday',
+    adminNote: '',
+  },
+];
+
 export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(true);
   const [activeView, setActiveView] = useState('dashboard'); // 'dashboard' | 'auth' | 'landing'
   const [authInitialMode, setAuthInitialMode] = useState('login'); // 'login' | 'register'
   const [contactOpen, setContactOpen] = useState(false);
   const [legalType, setLegalType] = useState(null); // 'privacy' | 'terms' | null
+  const [complaintModalOpen, setComplaintModalOpen] = useState(false);
+  const [complaints, setComplaints] = useState(() => {
+    try {
+      const saved = localStorage.getItem('talentmetric-complaints');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+    return INITIAL_COMPLAINTS;
+  });
   const [currentUser, setCurrentUser] = useState({
     role: 'admin',
     fullName: 'Priya Nair',
@@ -82,6 +133,47 @@ export default function App() {
       // Ignore storage access errors
     }
   }, [darkMode]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('talentmetric-complaints', JSON.stringify(complaints));
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [complaints]);
+
+  const handleCreateComplaint = (payload) => {
+    const maxNum = complaints.reduce(
+      (max, c) => Math.max(max, parseInt(String(c.id).replace('CMP-', ''), 10) || 200),
+      200
+    );
+    const newComplaint = {
+      id: `CMP-${maxNum + 1}`,
+      subject: payload.subject,
+      category: payload.category,
+      priority: payload.priority,
+      status: 'Open',
+      description: payload.description,
+      employeeName: payload.employeeName,
+      employeeId: payload.employeeId,
+      department: payload.department,
+      submittedByEmail: currentUser?.email || '',
+      createdAt: 'Just now',
+      adminNote: '',
+    };
+    setComplaints((prev) => [newComplaint, ...prev]);
+    return newComplaint;
+  };
+
+  const handleUpdateComplaintStatus = (id, status, adminNote) => {
+    setComplaints((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, status, adminNote: adminNote ?? item.adminNote } : item
+      )
+    );
+  };
+
+  const openComplaintsCount = complaints.filter((c) => c.status !== 'Resolved').length;
 
   const handleGoHome = () => {
     setMobileSidebarOpen(false);
@@ -197,6 +289,14 @@ export default function App() {
             onSelectTraining={(rec) => setSelectedTraining(rec)}
           />
         );
+      case 'complaints':
+        return (
+          <EmployeeComplaintsView
+            complaints={complaints}
+            currentUser={currentUser}
+            onOpenComplaintModal={() => setComplaintModalOpen(true)}
+          />
+        );
       case 'settings':
         return (
           <SettingsView
@@ -282,6 +382,14 @@ export default function App() {
             onSelectTraining={(rec) => setSelectedTraining(rec)}
           />
         );
+      case 'complaints':
+        return (
+          <AdminComplaintsView
+            complaints={complaints}
+            searchQuery={searchQuery}
+            onUpdateStatus={handleUpdateComplaintStatus}
+          />
+        );
       case 'reports':
         return <ReportsView />;
       case 'settings':
@@ -331,6 +439,7 @@ export default function App() {
         activeTab={activeTab}
         onSelectTab={(tab) => setActiveTab(tab)}
         onGoHome={handleGoHome}
+        openComplaintsCount={openComplaintsCount}
         onLogout={() => {
           setIsAuthenticated(false);
           setAuthInitialMode('login');
@@ -348,7 +457,7 @@ export default function App() {
           darkMode={darkMode}
           onToggleDarkMode={() => setDarkMode((prev) => !prev)}
           onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
-          onGoHome={handleGoHome}
+          onOpenComplaint={() => setComplaintModalOpen(true)}
           adminUser={currentUser}
         />
 
@@ -374,6 +483,15 @@ export default function App() {
         training={selectedTraining}
         onClose={() => setSelectedTraining(null)}
       />
+
+      {isEmployee && (
+        <ComplaintModal
+          open={complaintModalOpen}
+          onClose={() => setComplaintModalOpen(false)}
+          currentUser={currentUser}
+          onSubmitComplaint={handleCreateComplaint}
+        />
+      )}
 
       <WorkforceAiAssistant currentUser={currentUser} />
     </div>

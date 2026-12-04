@@ -8,7 +8,7 @@ import {
   Moon,
   X,
   CheckCircle2,
-  Home,
+  MessageSquareWarning,
 } from 'lucide-react';
 import { NOTIFICATIONS, EMPLOYEE_NOTIFICATIONS } from '../../data/dashboardData';
 
@@ -19,7 +19,7 @@ export function TopBar({
   darkMode,
   onToggleDarkMode,
   onOpenMobileSidebar,
-  onGoHome,
+  onOpenComplaint,
   adminUser,
 }) {
   const isEmployee = adminUser?.role === 'employee';
@@ -105,17 +105,17 @@ export function TopBar({
           <span>{formattedDate}</span>
         </div>
 
-        {/* Home (Landing Page) Button */}
-        {onGoHome && (
+        {/* Complaint Button (Employees only) */}
+        {isEmployee && onOpenComplaint && (
           <button
             type="button"
-            onClick={onGoHome}
+            onClick={onOpenComplaint}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#081020] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-[#0D9488] dark:hover:text-[#2DD4BF] hover:border-[#0D9488]/40 transition-colors cursor-pointer"
-            aria-label="Go to landing page"
-            title="Go to landing page"
+            aria-label="Submit a complaint"
+            title="Submit a complaint"
           >
-            <Home className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#2DD4BF]" />
-            <span className="hidden sm:inline">Home</span>
+            <MessageSquareWarning className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#2DD4BF]" />
+            <span>Complaint</span>
           </button>
         )}
 
