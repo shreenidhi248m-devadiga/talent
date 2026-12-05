@@ -109,6 +109,18 @@ export default function App() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTraining, setSelectedTraining] = useState(null);
+  const [approvedTrainingIds, setApprovedTrainingIds] = useState(() => {
+    try {
+      const saved = localStorage.getItem('talentmetric-approved-trainings');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+    return [];
+  });
 
   const [darkMode, setDarkMode] = useState(() => {
     try {
@@ -141,6 +153,24 @@ export default function App() {
       // Ignore storage access errors
     }
   }, [complaints]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        'talentmetric-approved-trainings',
+        JSON.stringify(approvedTrainingIds)
+      );
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [approvedTrainingIds]);
+
+  const handleApproveTraining = (trainingId) => {
+    if (!trainingId) return;
+    setApprovedTrainingIds((prev) =>
+      prev.includes(trainingId) ? prev : [...prev, trainingId]
+    );
+  };
 
   const handleCreateComplaint = (payload) => {
     const maxNum = complaints.reduce(
@@ -286,6 +316,7 @@ export default function App() {
         return (
           <EmployeeTrainingGrid
             searchQuery={searchQuery}
+            approvedIds={approvedTrainingIds}
             onSelectTraining={(rec) => setSelectedTraining(rec)}
           />
         );
@@ -323,6 +354,7 @@ export default function App() {
               <div className="xl:col-span-7">
                 <EmployeeTrainingGrid
                   searchQuery={searchQuery}
+                  approvedIds={approvedTrainingIds}
                   onSelectTraining={(rec) => setSelectedTraining(rec)}
                 />
               </div>
@@ -358,6 +390,7 @@ export default function App() {
               <div className="xl:col-span-7">
                 <TrainingRecommendationsGrid
                   searchQuery={searchQuery}
+                  approvedIds={approvedTrainingIds}
                   onSelectTraining={(rec) => setSelectedTraining(rec)}
                 />
               </div>
@@ -379,6 +412,7 @@ export default function App() {
         return (
           <TrainingRecommendationsGrid
             searchQuery={searchQuery}
+            approvedIds={approvedTrainingIds}
             onSelectTraining={(rec) => setSelectedTraining(rec)}
           />
         );
@@ -420,6 +454,7 @@ export default function App() {
               <div className="xl:col-span-7">
                 <TrainingRecommendationsGrid
                   searchQuery={searchQuery}
+                  approvedIds={approvedTrainingIds}
                   onSelectTraining={(rec) => setSelectedTraining(rec)}
                 />
               </div>
@@ -481,6 +516,10 @@ export default function App() {
 
       <TrainingDetailModal
         training={selectedTraining}
+        isApproved={Boolean(
+          selectedTraining && approvedTrainingIds.includes(selectedTraining.id)
+        )}
+        onApprove={handleApproveTraining}
         onClose={() => setSelectedTraining(null)}
       />
 

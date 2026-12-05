@@ -345,7 +345,11 @@ export function EmployeeInsightsPanel() {
   );
 }
 
-export function EmployeeTrainingGrid({ searchQuery = '', onSelectTraining }) {
+export function EmployeeTrainingGrid({
+  searchQuery = '',
+  approvedIds = [],
+  onSelectTraining,
+}) {
   const q = searchQuery.trim().toLowerCase();
   const items = EMPLOYEE_PORTAL_DATA.myTrainings.filter(
     (t) =>
@@ -384,8 +388,14 @@ export function EmployeeTrainingGrid({ searchQuery = '', onSelectTraining }) {
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0F766E] dark:text-[#2DD4BF]">
                   {rec.target} • {rec.duration}
                 </p>
-                <h4 className="text-sm font-semibold text-[#0B1B3B] dark:text-white mt-0.5">
-                  {rec.topic}
+                <h4 className="text-sm font-semibold text-[#0B1B3B] dark:text-white mt-0.5 flex flex-wrap items-center gap-2">
+                  <span>{rec.topic}</span>
+                  {approvedIds.includes(rec.id) && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F0FDFA] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] border border-[#99F6E4] dark:border-[#0D9488]/40">
+                      <CheckCircle2 className="w-3 h-3" />
+                      Approved
+                    </span>
+                  )}
                 </h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Skill: {rec.skill}

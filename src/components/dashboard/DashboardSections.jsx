@@ -21,13 +21,12 @@ import {
   exportReportAsPdf,
 } from '../../utils/reportExporter';
 
-export function TrainingDetailModal({ training, onClose }) {
-  const [assigned, setAssigned] = useState(false);
-
-  useEffect(() => {
-    setAssigned(false);
-  }, [training?.id]);
-
+export function TrainingDetailModal({
+  training,
+  isApproved = false,
+  onApprove,
+  onClose,
+}) {
   if (!training) return null;
 
   return (
@@ -135,18 +134,21 @@ export function TrainingDetailModal({ training, onClose }) {
             >
               Close
             </button>
-            <button
-              type="button"
-              onClick={() => setAssigned(true)}
-              className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer inline-flex items-center gap-2 ${
-                assigned
-                  ? 'bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] dark:border-[#0D9488]/40'
-                  : 'bg-[#0B1B3B] hover:bg-[#132852] text-white dark:bg-[#0D9488] dark:hover:bg-[#0F766E]'
-              }`}
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              {assigned ? 'Training Assigned ✓' : 'Approve & Assign'}
-            </button>
+            {isApproved ? (
+              <span className="px-5 py-2.5 rounded-xl text-sm font-semibold inline-flex items-center gap-2 bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] dark:border-[#0D9488]/40 select-none">
+                <CheckCircle2 className="w-4 h-4" />
+                Approved &amp; Assigned
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onApprove?.(training.id)}
+                className="px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer inline-flex items-center gap-2 bg-[#0B1B3B] hover:bg-[#132852] text-white dark:bg-[#0D9488] dark:hover:bg-[#0F766E]"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                Approve &amp; Assign
+              </button>
+            )}
           </div>
         </div>
       </div>

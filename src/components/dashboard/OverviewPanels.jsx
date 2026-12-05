@@ -151,6 +151,7 @@ export function AiInsightsPanel() {
 
 export function TrainingRecommendationsGrid({
   searchQuery = '',
+  approvedIds = [],
   onSelectTraining,
 }) {
   const q = searchQuery.trim().toLowerCase();
@@ -189,8 +190,14 @@ export function TrainingRecommendationsGrid({
                 </span>
                 <span className="text-slate-400">{rec.duration}</span>
               </div>
-              <p className="text-sm font-semibold text-[#0B1B3B] dark:text-white leading-snug">
-                {rec.topic}
+              <p className="text-sm font-semibold text-[#0B1B3B] dark:text-white leading-snug flex items-center justify-between gap-2">
+                <span>{rec.topic}</span>
+                {approvedIds.includes(rec.id) && (
+                  <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F0FDFA] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] border border-[#99F6E4] dark:border-[#0D9488]/40">
+                    <CheckCircle2 className="w-3 h-3" />
+                    Approved
+                  </span>
+                )}
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Gap: {rec.skill}
