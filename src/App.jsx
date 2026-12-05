@@ -79,6 +79,32 @@ const INITIAL_COMPLAINTS = [
   },
 ];
 
+const DEFAULT_ADMIN_USER = {
+  role: 'admin',
+  fullName: 'Priya Nair',
+  email: 'priya.nair@northstar.io',
+  jobTitle: 'HR Admin',
+  department: 'HR',
+  employeeId: 'EMP-1042',
+  phone: '+91 98450 12345',
+  location: 'Bengaluru, India',
+  bio: '',
+  avatarUrl: '',
+};
+
+function loadSavedProfile(role) {
+  try {
+    const saved = localStorage.getItem(`talentmetric-profile-${role}`);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && typeof parsed === 'object') return parsed;
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  return null;
+}
+
 export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(true);
   const [activeView, setActiveView] = useState('dashboard'); // 'dashboard' | 'auth' | 'landing'
@@ -98,13 +124,9 @@ export default function App() {
     }
     return INITIAL_COMPLAINTS;
   });
-  const [currentUser, setCurrentUser] = useState({
-    role: 'admin',
-    fullName: 'Priya Nair',
-    email: 'priya.nair@northstar.io',
-    jobTitle: 'HR Admin',
-    department: 'HR',
-    employeeId: 'EMP-1042',
+  const [currentUser, setCurrentUser] = useState(() => {
+    const saved = loadSavedProfile('admin');
+    return saved ? { ...DEFAULT_ADMIN_USER, ...saved, role: 'admin' } : DEFAULT_ADMIN_USER;
   });
   const [activeTab, setActiveTab] = useState('dashboard');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -315,6 +337,19 @@ export default function App() {
     setReadNotificationIds((prev) => Array.from(new Set([...prev, ...ids])));
   };
 
+  const handleUpdateUser = (updatedFields) => {
+    setCurrentUser((prev) => {
+      const next = { ...prev, ...updatedFields };
+      const roleKey = next.role === 'employee' ? 'employee' : 'admin';
+      try {
+        localStorage.setItem(`talentmetric-profile-${roleKey}`, JSON.stringify(next));
+      } catch {
+        // Ignore storage access errors
+      }
+      return next;
+    });
+  };
+
   const openComplaintsCount = complaints.filter(
     (c) => c.status === 'Open' || c.status === 'In Review'
   ).length;
@@ -379,7 +414,9 @@ export default function App() {
         onGoHome={handleGoHome}
         initialMode={authInitialMode}
         onLogin={(user) => {
-          setCurrentUser(user);
+          const roleKey = user?.role === 'employee' ? 'employee' : 'admin';
+          const saved = loadSavedProfile(roleKey);
+          setCurrentUser(saved ? { ...user, ...saved, role: roleKey } : user);
           setActiveTab('dashboard');
           setSearchQuery('');
           setIsAuthenticated(true);
@@ -454,6 +491,7 @@ export default function App() {
             darkMode={darkMode}
             onToggleDarkMode={() => setDarkMode((prev) => !prev)}
             adminUser={currentUser}
+            onUpdateUser={handleUpdateUser}
           />
         );
       case 'dashboard':
@@ -552,6 +590,7 @@ export default function App() {
             darkMode={darkMode}
             onToggleDarkMode={() => setDarkMode((prev) => !prev)}
             adminUser={currentUser}
+            onUpdateUser={handleUpdateUser}
           />
         );
       case 'dashboard':
@@ -613,6 +652,10 @@ export default function App() {
           onToggleDarkMode={() => setDarkMode((prev) => !prev)}
           onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
           onOpenComplaint={() => setComplaintModalOpen(true)}
+          onOpenProfileSettings={() => {
+            setActiveTab('settings');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
           notifications={activeNotifications}
           readNotificationIds={readNotificationIds}
           onMarkNotificationRead={handleMarkNotificationRead}

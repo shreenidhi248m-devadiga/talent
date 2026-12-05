@@ -18,6 +18,7 @@ export function TopBar({
   onToggleDarkMode,
   onOpenMobileSidebar,
   onOpenComplaint,
+  onOpenProfileSettings,
   notifications = [],
   readNotificationIds = [],
   onMarkNotificationRead,
@@ -232,22 +233,38 @@ export function TopBar({
           )}
         </div>
 
-        {/* Admin Profile & Avatar */}
-        <div className="flex items-center gap-2.5 pl-2.5 border-l border-slate-200 dark:border-slate-800 shrink-0">
-          <div
-            className="w-8 h-8 rounded-full bg-[#0B1B3B] dark:bg-[#0D9488] text-white text-xs font-semibold flex items-center justify-center ring-2 ring-[#CCFBF1] dark:ring-[#0D9488]/30 shrink-0"
-            aria-hidden="true"
+        {/* User Profile & Avatar (Click to open Profile Settings) */}
+        <div className="pl-2.5 border-l border-slate-200 dark:border-slate-800 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenProfileSettings}
+            className="flex items-center gap-2.5 px-2 py-1 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition-colors cursor-pointer text-left"
+            aria-label="Open profile settings"
+            title="Open profile settings"
           >
-            {initials}
-          </div>
-          <div className="hidden sm:block leading-tight whitespace-nowrap">
-            <p className="text-[13px] font-semibold text-[#0B1B3B] dark:text-white">
-              {adminUser?.fullName || (isEmployee ? 'Rohan Kulkarni' : 'Priya Nair')}
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {adminUser?.jobTitle || (isEmployee ? 'Employee' : 'HR Admin')}
-            </p>
-          </div>
+            {adminUser?.avatarUrl ? (
+              <img
+                src={adminUser.avatarUrl}
+                alt={adminUser?.fullName || 'Profile photo'}
+                className="w-8 h-8 rounded-full object-cover ring-2 ring-[#CCFBF1] dark:ring-[#0D9488]/30 shrink-0"
+              />
+            ) : (
+              <div
+                className="w-8 h-8 rounded-full bg-[#0B1B3B] dark:bg-[#0D9488] text-white text-xs font-semibold flex items-center justify-center ring-2 ring-[#CCFBF1] dark:ring-[#0D9488]/30 shrink-0"
+                aria-hidden="true"
+              >
+                {initials}
+              </div>
+            )}
+            <div className="hidden sm:block leading-tight whitespace-nowrap">
+              <p className="text-[13px] font-semibold text-[#0B1B3B] dark:text-white">
+                {adminUser?.fullName || (isEmployee ? 'Rohan Kulkarni' : 'Priya Nair')}
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {adminUser?.jobTitle || (isEmployee ? 'Employee' : 'HR Admin')}
+              </p>
+            </div>
+          </button>
         </div>
       </div>
     </header>
