@@ -10,8 +10,6 @@ import {
   MessageSquareWarning,
   Check,
 } from 'lucide-react';
-import { NOTIFICATIONS, EMPLOYEE_NOTIFICATIONS } from '../../data/dashboardData';
-
 export function TopBar({
   pageTitle,
   searchQuery,
@@ -20,27 +18,22 @@ export function TopBar({
   onToggleDarkMode,
   onOpenMobileSidebar,
   onOpenComplaint,
+  notifications = [],
+  readNotificationIds = [],
+  onMarkNotificationRead,
+  onMarkAllNotificationsRead,
   adminUser,
 }) {
   const isEmployee = adminUser?.role === 'employee';
-  const activeNotifications = isEmployee ? EMPLOYEE_NOTIFICATIONS : NOTIFICATIONS;
   const [notifOpen, setNotifOpen] = useState(false);
-  const [readIds, setReadIds] = useState([]);
+  const [expandedNotifId, setExpandedNotifId] = useState(null);
   const notifRef = useRef(null);
 
   useEffect(() => {
-    setReadIds([]);
-  }, [adminUser?.role]);
+    setExpandedNotifId(null);
+  }, [adminUser?.role, adminUser?.email]);
 
-  const unreadCount = activeNotifications.filter((n) => !readIds.includes(n.id)).length;
-
-  const markRead = (id) => {
-    setReadIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
-  };
-
-  const markAllRead = () => {
-    setReadIds(activeNotifications.map((n) => n.id));
-  };
+  const unreadCount = notifications.filter((n) => !readNotificationIds.includes(n.id)).length;
 
   useEffect(() => {
     const handleOutside = (e) => {
@@ -79,7 +72,7 @@ export function TopBar({
           <Menu className="w-4 h-4" />
         </button>
         <div className="min-w-0">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate block">
+          <span className="text-[13px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate block">
             {isEmployee ? 'Employee Workspace' : 'HR Admin Workspace'}
           </span>
         </div>
@@ -110,7 +103,7 @@ export function TopBar({
         </div>
 
         {/* Current Date */}
-        <div className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#081020] border border-slate-200/80 dark:border-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300">
+        <div className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#081020] border border-slate-200/80 dark:border-slate-800 text-[13px] font-medium text-slate-600 dark:text-slate-300">
           <Calendar className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#2DD4BF]" />
           <span>{formattedDate}</span>
         </div>
@@ -120,7 +113,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenComplaint}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#081020] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-[#0D9488] dark:hover:text-[#2DD4BF] hover:border-[#0D9488]/40 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#081020] text-[13px] font-semibold text-slate-700 dark:text-slate-200 hover:text-[#0D9488] dark:hover:text-[#2DD4BF] hover:border-[#0D9488]/40 transition-colors cursor-pointer"
             aria-label="Submit a complaint"
             title="Submit a complaint"
           >
@@ -155,15 +148,15 @@ export function TopBar({
           </button>
 
           {notifOpen && (
-            <div className="absolute right-0 mt-2 w-64 rounded-xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-700/80 shadow-lg overflow-hidden z-40 animate-fade-up">
+            <div className="absolute right-0 mt-2 w-72 rounded-xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-700/80 shadow-lg overflow-hidden z-40 animate-fade-up">
               {/* Compact Header */}
-              <div className="px-3.5 py-2 bg-slate-50/75 dark:bg-[#081020] border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#0B1B3B] dark:text-white">
+              <div className="px-3.5 py-2.5 bg-slate-50/75 dark:bg-[#081020] border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <span className="text-[13px] font-semibold text-[#0B1B3B] dark:text-white">
                   Notifications{unreadCount > 0 ? ` (${unreadCount})` : ''}
                 </span>
                 <button
                   type="button"
-                  onClick={markAllRead}
+                  onClick={() => onMarkAllNotificationsRead?.(notifications.map((n) => n.id))}
                   disabled={unreadCount === 0}
                   className={`inline-flex items-center gap-1 text-xs font-medium transition-colors ${
                     unreadCount === 0
@@ -171,49 +164,69 @@ export function TopBar({
                       : 'text-[#0D9488] dark:text-[#2DD4BF] hover:underline cursor-pointer'
                   }`}
                 >
-                  <Check className="w-3 h-3" />
+                  <Check className="w-3.5 h-3.5" />
                   Clear
                 </button>
               </div>
 
-              {/* Simple Compact List */}
-              <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
-                {activeNotifications.map((item) => {
-                  const isRead = readIds.includes(item.id);
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => markRead(item.id)}
-                      className={`w-full text-left px-3.5 py-2 transition-colors flex items-start gap-2 cursor-pointer ${
-                        isRead
-                          ? 'bg-white dark:bg-[#0B1528] hover:bg-slate-50/70 dark:hover:bg-slate-800/30 opacity-65'
-                          : 'bg-[#F0FDFA]/30 dark:bg-[#0D9488]/5 hover:bg-[#F0FDFA]/60 dark:hover:bg-[#0D9488]/10'
-                      }`}
-                    >
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full shrink-0 mt-1.5 ${
+              {/* Single-line List (Click item to expand full details) */}
+              <div className="divide-y divide-slate-100 dark:divide-slate-800/80 max-h-72 overflow-y-auto">
+                {notifications.length === 0 ? (
+                  <p className="px-3.5 py-4 text-xs text-center text-slate-400">
+                    No notifications yet.
+                  </p>
+                ) : (
+                  notifications.map((item) => {
+                    const isRead = readNotificationIds.includes(item.id);
+                    const isExpanded = expandedNotifId === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          onMarkNotificationRead?.(item.id);
+                          setExpandedNotifId(isExpanded ? null : item.id);
+                        }}
+                        aria-expanded={isExpanded}
+                        className={`w-full text-left px-3.5 py-2.5 transition-colors cursor-pointer ${
                           isRead
-                            ? 'bg-slate-300 dark:bg-slate-600'
-                            : 'bg-[#0D9488] dark:bg-[#2DD4BF]'
+                            ? 'bg-white dark:bg-[#0B1528] hover:bg-slate-50/70 dark:hover:bg-slate-800/30'
+                            : 'bg-[#F0FDFA]/35 dark:bg-[#0D9488]/5 hover:bg-[#F0FDFA]/65 dark:hover:bg-[#0D9488]/10'
                         }`}
-                      />
-                      <div className="min-w-0 flex-1">
+                      >
                         <div className="flex items-center justify-between gap-2">
-                          <p className="text-[13px] font-semibold text-[#0B1B3B] dark:text-white truncate">
-                            {item.title}
-                          </p>
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                isRead
+                                  ? 'bg-slate-300 dark:bg-slate-600'
+                                  : 'bg-[#0D9488] dark:bg-[#2DD4BF]'
+                              }`}
+                            />
+                            <p
+                              className={`text-[13.5px] font-semibold truncate ${
+                                isRead
+                                  ? 'text-slate-600 dark:text-slate-300'
+                                  : 'text-[#0B1B3B] dark:text-white'
+                              }`}
+                            >
+                              {item.title}
+                            </p>
+                          </div>
                           <span className="text-[11px] text-slate-400 tabular-nums shrink-0">
                             {item.time}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                          {item.desc}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
+
+                        {isExpanded && (
+                          <p className="text-[12.5px] text-slate-600 dark:text-slate-300 leading-relaxed mt-1.5 pl-3.5">
+                            {item.desc}
+                          </p>
+                        )}
+                      </button>
+                    );
+                  })
+                )}
               </div>
             </div>
           )}
@@ -228,10 +241,10 @@ export function TopBar({
             {initials}
           </div>
           <div className="hidden sm:block leading-tight whitespace-nowrap">
-            <p className="text-xs font-semibold text-[#0B1B3B] dark:text-white">
+            <p className="text-[13px] font-semibold text-[#0B1B3B] dark:text-white">
               {adminUser?.fullName || (isEmployee ? 'Rohan Kulkarni' : 'Priya Nair')}
             </p>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               {adminUser?.jobTitle || (isEmployee ? 'Employee' : 'HR Admin')}
             </p>
           </div>

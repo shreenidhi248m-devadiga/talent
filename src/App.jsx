@@ -44,6 +44,7 @@ import { FinalCTA } from './components/FinalCTA';
 import { Footer } from './components/Footer';
 import { ContactModal, LegalModal } from './components/Modals';
 import { LandingAiAssistant } from './components/LandingAiAssistant';
+import { NOTIFICATIONS, EMPLOYEE_NOTIFICATIONS } from './data/dashboardData';
 
 const INITIAL_COMPLAINTS = [
   {
@@ -51,15 +52,15 @@ const INITIAL_COMPLAINTS = [
     subject: 'Staging Cluster Access Delays',
     category: 'IT & Tools Support',
     priority: 'Medium',
-    status: 'In Review',
+    status: 'Open',
     description:
       'CI/CD runner permissions for the new Kubernetes staging namespace have been pending approval for 4 days.',
-    employeeName: 'Meera Iyer',
-    employeeId: 'EMP-1249',
+    employeeName: 'Rohan Kulkarni',
+    employeeId: 'EMP-1088',
     department: 'IT',
-    submittedByEmail: 'meera.iyer@northstar.io',
+    submittedByEmail: 'rohan.k@northstar.io',
     createdAt: '2h ago',
-    adminNote: 'IT Infrastructure team notified to provision RBAC role today.',
+    adminNote: '',
   },
   {
     id: 'CMP-200',
@@ -121,6 +122,42 @@ export default function App() {
     }
     return [];
   });
+  const [adminNotifications, setAdminNotifications] = useState(() => {
+    try {
+      const saved = localStorage.getItem('talentmetric-admin-notifications');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+    return NOTIFICATIONS;
+  });
+  const [employeeNotifications, setEmployeeNotifications] = useState(() => {
+    try {
+      const saved = localStorage.getItem('talentmetric-employee-notifications');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+    return EMPLOYEE_NOTIFICATIONS;
+  });
+  const [readNotificationIds, setReadNotificationIds] = useState(() => {
+    try {
+      const saved = localStorage.getItem('talentmetric-read-notifications');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+    return [];
+  });
 
   const [darkMode, setDarkMode] = useState(() => {
     try {
@@ -165,6 +202,39 @@ export default function App() {
     }
   }, [approvedTrainingIds]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        'talentmetric-admin-notifications',
+        JSON.stringify(adminNotifications)
+      );
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [adminNotifications]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        'talentmetric-employee-notifications',
+        JSON.stringify(employeeNotifications)
+      );
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [employeeNotifications]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        'talentmetric-read-notifications',
+        JSON.stringify(readNotificationIds)
+      );
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [readNotificationIds]);
+
   const handleApproveTraining = (trainingId) => {
     if (!trainingId) return;
     setApprovedTrainingIds((prev) =>
@@ -192,18 +262,62 @@ export default function App() {
       adminNote: '',
     };
     setComplaints((prev) => [newComplaint, ...prev]);
+    setAdminNotifications((prev) => [
+      {
+        id: `adm-cmp-${newComplaint.id}-${Date.now()}`,
+        title: `New complaint (${newComplaint.id})`,
+        desc: `${newComplaint.employeeName} (${newComplaint.department}) submitted "${newComplaint.subject}".`,
+        time: 'Just now',
+      },
+      ...prev,
+    ]);
     return newComplaint;
   };
 
   const handleUpdateComplaintStatus = (id, status, adminNote) => {
+    const target = complaints.find((item) => item.id === id);
+    const previousStatus = target?.status;
+
     setComplaints((prev) =>
       prev.map((item) =>
         item.id === id ? { ...item, status, adminNote: adminNote ?? item.adminNote } : item
       )
     );
+
+    if (
+      target &&
+      (status === 'Approved' || status === 'Resolved') &&
+      status !== previousStatus
+    ) {
+      const noteText = (adminNote ?? target.adminNote)?.trim();
+      setEmployeeNotifications((prev) => [
+        {
+          id: `emp-cmp-${id}-${Date.now()}`,
+          title: `Complaint ${status} (${id})`,
+          desc: `Your complaint "${target.subject}" was ${status.toLowerCase()} by HR Admin.${
+            noteText ? ` Note: ${noteText}` : ''
+          }`,
+          time: 'Just now',
+          targetEmail: target.submittedByEmail || '',
+        },
+        ...prev,
+      ]);
+    }
   };
 
-  const openComplaintsCount = complaints.filter((c) => c.status !== 'Resolved').length;
+  const handleMarkNotificationRead = (notifId) => {
+    setReadNotificationIds((prev) =>
+      prev.includes(notifId) ? prev : [...prev, notifId]
+    );
+  };
+
+  const handleMarkAllNotificationsRead = (ids) => {
+    setReadNotificationIds((prev) => Array.from(new Set([...prev, ...ids])));
+  };
+
+  const openComplaintsCount = complaints.filter(
+    (c) => c.status === 'Open' || c.status === 'In Review'
+  ).length;
 
   const handleGoHome = () => {
     setMobileSidebarOpen(false);
@@ -277,6 +391,12 @@ export default function App() {
 
   const isEmployee = currentUser?.role === 'employee';
   const sidebarItems = isEmployee ? EMPLOYEE_SIDEBAR_ITEMS : ADMIN_SIDEBAR_ITEMS;
+
+  const activeNotifications = isEmployee
+    ? employeeNotifications.filter(
+        (n) => !n.targetEmail || n.targetEmail === currentUser?.email
+      )
+    : adminNotifications;
 
   const pageTitle =
     activeTab === 'dashboard'
@@ -493,6 +613,10 @@ export default function App() {
           onToggleDarkMode={() => setDarkMode((prev) => !prev)}
           onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
           onOpenComplaint={() => setComplaintModalOpen(true)}
+          notifications={activeNotifications}
+          readNotificationIds={readNotificationIds}
+          onMarkNotificationRead={handleMarkNotificationRead}
+          onMarkAllNotificationsRead={handleMarkAllNotificationsRead}
           adminUser={currentUser}
         />
 

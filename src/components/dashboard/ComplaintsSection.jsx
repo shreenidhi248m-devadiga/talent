@@ -32,6 +32,8 @@ const STATUS_STYLES = {
   Open: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
   'In Review':
     'bg-sky-50 text-sky-800 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30',
+  Approved:
+    'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30',
   Resolved:
     'bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] dark:border-[#0D9488]/40',
 };
@@ -273,12 +275,12 @@ export function AdminComplaintsView({
         </div>
 
         <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-[#081020] border border-slate-200/80 dark:border-slate-800">
-          {['All', 'Open', 'In Review', 'Resolved'].map((tab) => (
+          {['All', 'Open', 'In Review', 'Approved', 'Resolved'].map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setStatusFilter(tab)}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              className={`px-3 py-1 rounded-lg text-[13px] font-semibold transition-colors cursor-pointer ${
                 statusFilter === tab
                   ? 'bg-[#0B1B3B] text-white dark:bg-[#0D9488]'
                   : 'text-slate-600 dark:text-slate-400 hover:text-[#0B1B3B] dark:hover:text-white'
@@ -315,10 +317,10 @@ export function AdminComplaintsView({
                       <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
                     )}
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#0B1B3B] dark:text-white truncate">
+                      <p className="text-[15px] font-semibold text-[#0B1B3B] dark:text-white truncate">
                         {item.subject}
                       </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                      <p className="text-[13px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
                         {item.employeeName} ({item.department}) • {item.createdAt}
                       </p>
                     </div>
@@ -368,8 +370,19 @@ export function AdminComplaintsView({
                         >
                           <option value="Open">Open</option>
                           <option value="In Review">In Review</option>
+                          <option value="Approved">Approved</option>
                           <option value="Resolved">Resolved</option>
                         </select>
+                        {item.status !== 'Approved' && (
+                          <button
+                            type="button"
+                            onClick={() => onUpdateStatus(item.id, 'Approved', draft)}
+                            className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold text-white bg-[#0D9488] hover:bg-[#0F766E] transition-colors cursor-pointer"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            Approve
+                          </button>
+                        )}
                       </div>
                     </div>
 
@@ -474,10 +487,10 @@ export function EmployeeComplaintsView({
                         <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
                       )}
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#0B1B3B] dark:text-white truncate">
+                        <p className="text-[15px] font-semibold text-[#0B1B3B] dark:text-white truncate">
                           {item.subject}
                         </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                        <p className="text-[13px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
                           {item.category} • {item.createdAt}
                         </p>
                       </div>

@@ -43,7 +43,7 @@ export function EmployeeKpiCards() {
             className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] hover:border-[#0D9488]/40 transition-colors"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-[13px] font-medium text-slate-500 dark:text-slate-400">
                 {card.label}
               </span>
               <div
@@ -62,7 +62,7 @@ export function EmployeeKpiCards() {
               </span>
             </div>
             <p
-              className={`mt-1.5 text-xs font-medium ${
+              className={`mt-1.5 text-[13px] font-medium ${
                 card.positive
                   ? 'text-[#0F766E] dark:text-[#2DD4BF]'
                   : 'text-slate-500 dark:text-slate-400'
@@ -233,14 +233,14 @@ export function EmployeeSkillsTable({ searchQuery = '' }) {
     <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 shadow-[0_1px_3px_rgba(15,23,42,0.03)] overflow-hidden">
       <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-[#0B1B3B] dark:text-white">
+          <h3 className="text-base font-semibold text-[#0B1B3B] dark:text-white">
             My Skill Gap Breakdown
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">
             Individual competency assessment against your role framework
           </p>
         </div>
-        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <span className="text-[13px] font-medium text-slate-500 dark:text-slate-400">
           {rows.length} Core Skills
         </span>
       </div>
@@ -248,14 +248,14 @@ export function EmployeeSkillsTable({ searchQuery = '' }) {
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-slate-50/80 dark:bg-[#081020] border-b border-slate-100 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <tr className="bg-slate-50/80 dark:bg-[#081020] border-b border-slate-100 dark:border-slate-800 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               <th className="py-3 px-5">Skill Name</th>
               <th className="py-3 px-4">Current vs. Target</th>
               <th className="py-3 px-4">Status</th>
               <th className="py-3 px-5">Next Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-[14.5px]">
             {rows.map((item) => (
               <tr
                 key={item.skill}
@@ -276,7 +276,7 @@ export function EmployeeSkillsTable({ searchQuery = '' }) {
                         style={{ left: `${item.target}%` }}
                       />
                     </div>
-                    <span className="text-xs font-semibold text-[#0B1B3B] dark:text-white tabular-nums">
+                    <span className="text-[13px] font-semibold text-[#0B1B3B] dark:text-white tabular-nums">
                       {item.current}% / {item.target}%
                     </span>
                   </div>
@@ -290,7 +290,7 @@ export function EmployeeSkillsTable({ searchQuery = '' }) {
                     {item.status}
                   </span>
                 </td>
-                <td className="py-3.5 px-5 text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                <td className="py-3.5 px-5 text-[13.5px] font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
                   {item.action}
                 </td>
               </tr>
@@ -311,10 +311,10 @@ export function EmployeeInsightsPanel() {
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-[#0B1B3B] dark:text-white">
+            <h3 className="text-base font-semibold text-[#0B1B3B] dark:text-white">
               AI Career Insights
             </h3>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Personalized growth &amp; promotion readiness signals
             </p>
           </div>
@@ -325,17 +325,17 @@ export function EmployeeInsightsPanel() {
         {EMPLOYEE_PORTAL_DATA.aiCareerInsights.map((insight) => (
           <div
             key={insight.id}
-            className="rounded-xl bg-slate-50/80 dark:bg-[#081020] border border-slate-200/80 dark:border-slate-800 p-3.5 space-y-1.5"
+            className="rounded-xl bg-slate-50/80 dark:bg-[#081020] border border-slate-200/80 dark:border-slate-800 p-4 space-y-2"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#0B1B3B] dark:text-white">
+              <span className="text-sm font-semibold text-[#0B1B3B] dark:text-white">
                 {insight.category}
               </span>
-              <span className="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white dark:bg-[#0D1A30] text-[#0F766E] dark:text-[#2DD4BF] border border-slate-200 dark:border-slate-700">
+              <span className="shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-white dark:bg-[#0D1A30] text-[#0F766E] dark:text-[#2DD4BF] border border-slate-200 dark:border-slate-700">
                 {insight.metric}
               </span>
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="text-[13.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
               {insight.summary}
             </p>
           </div>
@@ -367,10 +367,10 @@ export function EmployeeTrainingGrid({
             <GraduationCap className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-[#0B1B3B] dark:text-white">
+            <h3 className="text-base font-semibold text-[#0B1B3B] dark:text-white">
               My Recommended Trainings
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-[13px] text-slate-500 dark:text-slate-400">
               Learning tracks tailored to your role &amp; skill gaps
             </p>
           </div>
@@ -385,26 +385,26 @@ export function EmployeeTrainingGrid({
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0F766E] dark:text-[#2DD4BF]">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#0F766E] dark:text-[#2DD4BF]">
                   {rec.target} • {rec.duration}
                 </p>
-                <h4 className="text-sm font-semibold text-[#0B1B3B] dark:text-white mt-0.5 flex flex-wrap items-center gap-2">
+                <h4 className="text-[15px] font-semibold text-[#0B1B3B] dark:text-white mt-0.5 flex flex-wrap items-center gap-2">
                   <span>{rec.topic}</span>
                   {approvedIds.includes(rec.id) && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F0FDFA] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] border border-[#99F6E4] dark:border-[#0D9488]/40">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#F0FDFA] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] border border-[#99F6E4] dark:border-[#0D9488]/40">
                       <CheckCircle2 className="w-3 h-3" />
                       Approved
                     </span>
                   )}
                 </h4>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">
                   Skill: {rec.skill}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onSelectTraining(rec)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#0B1B3B] hover:bg-[#132852] dark:bg-[#0D9488] dark:hover:bg-[#0F766E] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[13px] font-semibold text-white bg-[#0B1B3B] hover:bg-[#132852] dark:bg-[#0D9488] dark:hover:bg-[#0F766E] transition-colors cursor-pointer"
               >
                 View Details
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -412,7 +412,7 @@ export function EmployeeTrainingGrid({
             </div>
 
             <div className="space-y-1">
-              <div className="flex items-center justify-between text-[11px]">
+              <div className="flex items-center justify-between text-xs">
                 <span className="text-slate-500 dark:text-slate-400">{rec.status}</span>
                 <span className="font-semibold text-[#0B1B3B] dark:text-white tabular-nums">
                   {rec.progress}%
@@ -440,12 +440,12 @@ const EMP_ACT_ICONS = {
 
 export function EmployeeRecentActivities() {
   return (
-    <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+    <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
       <div className="pb-4 border-b border-slate-100 dark:border-slate-800">
-        <h3 className="text-sm font-semibold text-[#0B1B3B] dark:text-white">
+        <h3 className="text-base font-semibold text-[#0B1B3B] dark:text-white">
           My Recent Activities
         </h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+        <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">
           Your latest evaluations and learning milestones
         </p>
       </div>
@@ -454,20 +454,20 @@ export function EmployeeRecentActivities() {
         {EMPLOYEE_PORTAL_DATA.recentActivities.map((act) => {
           const Icon = EMP_ACT_ICONS[act.type] || CheckCircle2;
           return (
-            <div key={act.id} className="flex items-start gap-3">
+            <div key={act.id} className="flex items-start gap-3.5">
               <div className="w-8 h-8 rounded-lg bg-[#F0FDFA] dark:bg-[#0D9488]/15 border border-[#CCFBF1] dark:border-[#0D9488]/30 flex items-center justify-center text-[#0D9488] dark:text-[#2DD4BF] shrink-0 mt-0.5">
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-4 h-4" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-[#0B1B3B] dark:text-white">
+                  <p className="text-sm font-semibold text-[#0B1B3B] dark:text-white">
                     {act.action}
                   </p>
-                  <span className="text-[10px] text-slate-400 whitespace-nowrap">
+                  <span className="text-xs text-slate-400 whitespace-nowrap">
                     {act.time}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+                <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
                   {act.detail}
                 </p>
               </div>

@@ -50,14 +50,14 @@ export function DepartmentPerformanceTable({ searchQuery = '' }) {
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-slate-50/80 dark:bg-[#081020] border-b border-slate-100 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <tr className="bg-slate-50/80 dark:bg-[#081020] border-b border-slate-100 dark:border-slate-800 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               <th className="py-3 px-5">Department</th>
               <th className="py-3 px-4">Employees</th>
               <th className="py-3 px-4">Avg Score</th>
               <th className="py-3 px-5">Skill Gap Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-[14.5px]">
             {rows.map((dept) => (
               <tr
                 key={dept.id}

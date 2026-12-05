@@ -103,7 +103,7 @@ export function Sidebar({
                   onCloseMobile();
                 }}
                 aria-current={active ? 'page' : undefined}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-all cursor-pointer text-left ${
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-medium transition-all cursor-pointer text-left ${
                   active
                     ? 'bg-[#0B1B3B] text-white dark:bg-[#0D9488] shadow-xs'
                     : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100/90 dark:hover:bg-slate-800/70 hover:text-[#0B1B3B] dark:hover:text-white'
@@ -142,7 +142,7 @@ export function Sidebar({
               onCloseMobile();
               onGoHome();
             }}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-[#0B1B3B] dark:hover:text-white transition-colors cursor-pointer"
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-[#0B1B3B] dark:hover:text-white transition-colors cursor-pointer"
           >
             <Home className="w-4 h-4 shrink-0 text-[#0D9488] dark:text-[#2DD4BF]" strokeWidth={1.9} />
             <span>Home</span>
@@ -151,7 +151,7 @@ export function Sidebar({
         <button
           type="button"
           onClick={onLogout}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-[#0B1B3B] dark:hover:text-white transition-colors cursor-pointer"
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-[#0B1B3B] dark:hover:text-white transition-colors cursor-pointer"
         >
           <LogOut className="w-4 h-4 shrink-0 text-slate-400" strokeWidth={1.9} />
           <span>Logout</span>
