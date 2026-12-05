@@ -7,8 +7,8 @@ import {
   Sun,
   Moon,
   X,
-  CheckCircle2,
   MessageSquareWarning,
+  Check,
 } from 'lucide-react';
 import { NOTIFICATIONS, EMPLOYEE_NOTIFICATIONS } from '../../data/dashboardData';
 
@@ -25,12 +25,22 @@ export function TopBar({
   const isEmployee = adminUser?.role === 'employee';
   const activeNotifications = isEmployee ? EMPLOYEE_NOTIFICATIONS : NOTIFICATIONS;
   const [notifOpen, setNotifOpen] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(activeNotifications.length);
+  const [readIds, setReadIds] = useState([]);
   const notifRef = useRef(null);
 
   useEffect(() => {
-    setUnreadCount(activeNotifications.length);
-  }, [adminUser?.role, activeNotifications.length]);
+    setReadIds([]);
+  }, [adminUser?.role]);
+
+  const unreadCount = activeNotifications.filter((n) => !readIds.includes(n.id)).length;
+
+  const markRead = (id) => {
+    setReadIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+  };
+
+  const markAllRead = () => {
+    setReadIds(activeNotifications.map((n) => n.id));
+  };
 
   useEffect(() => {
     const handleOutside = (e) => {
@@ -145,37 +155,65 @@ export function TopBar({
           </button>
 
           {notifOpen && (
-            <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200 dark:border-slate-700 shadow-xl overflow-hidden z-40">
-              <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#0B1B3B] dark:text-white">
-                  Notifications
+            <div className="absolute right-0 mt-2 w-64 rounded-xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-700/80 shadow-lg overflow-hidden z-40 animate-fade-up">
+              {/* Compact Header */}
+              <div className="px-3.5 py-2 bg-slate-50/75 dark:bg-[#081020] border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <span className="text-xs font-semibold text-[#0B1B3B] dark:text-white">
+                  Notifications{unreadCount > 0 ? ` (${unreadCount})` : ''}
                 </span>
                 <button
                   type="button"
-                  onClick={() => setUnreadCount(0)}
-                  className="text-[11px] font-medium text-[#0D9488] dark:text-[#2DD4BF] hover:underline cursor-pointer"
+                  onClick={markAllRead}
+                  disabled={unreadCount === 0}
+                  className={`inline-flex items-center gap-1 text-xs font-medium transition-colors ${
+                    unreadCount === 0
+                      ? 'text-slate-400 dark:text-slate-500 cursor-default'
+                      : 'text-[#0D9488] dark:text-[#2DD4BF] hover:underline cursor-pointer'
+                  }`}
                 >
-                  Mark all read
+                  <Check className="w-3 h-3" />
+                  Clear
                 </button>
               </div>
-              <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                {activeNotifications.map((item) => (
-                  <div
-                    key={item.id}
-                    className="px-4 py-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors flex items-start gap-2.5"
-                  >
-                    <CheckCircle2 className="w-4 h-4 text-[#0D9488] dark:text-[#2DD4BF] shrink-0 mt-0.5" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-[#0B1B3B] dark:text-white">
-                        {item.title}
-                      </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                        {item.desc}
-                      </p>
-                      <p className="text-[10px] text-slate-400 mt-1">{item.time}</p>
-                    </div>
-                  </div>
-                ))}
+
+              {/* Simple Compact List */}
+              <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                {activeNotifications.map((item) => {
+                  const isRead = readIds.includes(item.id);
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => markRead(item.id)}
+                      className={`w-full text-left px-3.5 py-2 transition-colors flex items-start gap-2 cursor-pointer ${
+                        isRead
+                          ? 'bg-white dark:bg-[#0B1528] hover:bg-slate-50/70 dark:hover:bg-slate-800/30 opacity-65'
+                          : 'bg-[#F0FDFA]/30 dark:bg-[#0D9488]/5 hover:bg-[#F0FDFA]/60 dark:hover:bg-[#0D9488]/10'
+                      }`}
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full shrink-0 mt-1.5 ${
+                          isRead
+                            ? 'bg-slate-300 dark:bg-slate-600'
+                            : 'bg-[#0D9488] dark:bg-[#2DD4BF]'
+                        }`}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-[13px] font-semibold text-[#0B1B3B] dark:text-white truncate">
+                            {item.title}
+                          </p>
+                          <span className="text-[11px] text-slate-400 tabular-nums shrink-0">
+                            {item.time}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                          {item.desc}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
