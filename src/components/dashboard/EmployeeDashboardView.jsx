@@ -40,7 +40,7 @@ export function EmployeeKpiCards() {
         return (
           <div
             key={card.id}
-            className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] hover:border-[#0D9488]/40 transition-colors"
+            className="dashboard-card-hover rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-[13px] font-medium text-slate-500 dark:text-slate-400">
@@ -144,7 +144,7 @@ export function EmployeeAnalyticsCharts({ darkMode = false }) {
   };
 
   const skillsBarData = {
-    labels: EMPLOYEE_PORTAL_DATA.skillsBreakdown.map((s) => s.skill),
+    labels: EMPLOYEE_PORTAL_DATA.skillsBreakdown.map((s) => s.skill.split(' ')),
     datasets: [
       {
         label: 'My Score',
@@ -177,10 +177,28 @@ export function EmployeeAnalyticsCharts({ darkMode = false }) {
           font: { size: 11 },
         },
       },
-      tooltip: { backgroundColor: '#0B1B3B', padding: 10, cornerRadius: 8 },
+      tooltip: {
+        backgroundColor: '#0B1B3B',
+        padding: 10,
+        cornerRadius: 8,
+        callbacks: {
+          title: (items) =>
+            EMPLOYEE_PORTAL_DATA.skillsBreakdown[items[0]?.dataIndex]?.skill || '',
+        },
+      },
     },
     scales: {
-      x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 10 } } },
+      x: {
+        grid: { display: false },
+        ticks: {
+          color: tickColor,
+          font: { size: 11, weight: '500' },
+          maxRotation: 0,
+          minRotation: 0,
+          autoSkip: false,
+          padding: 4,
+        },
+      },
       y: {
         min: 60,
         max: 100,
@@ -192,26 +210,26 @@ export function EmployeeAnalyticsCharts({ darkMode = false }) {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-      <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+      <div className="dashboard-card-hover rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
         <div className="flex items-center justify-between mb-1">
           <h3 className="text-[15px] font-semibold text-[#0B1B3B] dark:text-white">
             My Performance Trend
           </h3>
           <span className="text-[11px] font-medium text-slate-400">Mar – Oct</span>
         </div>
-        <div className="h-56">
+        <div className="h-60">
           <Line data={trendData} options={trendOptions} />
         </div>
       </div>
 
-      <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+      <div className="dashboard-card-hover rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
         <div className="flex items-center justify-between mb-1">
           <h3 className="text-[15px] font-semibold text-[#0B1B3B] dark:text-white">
             Skills vs. Role Target
           </h3>
           <span className="text-[11px] font-medium text-slate-400">5 Core Skills</span>
         </div>
-        <div className="h-56">
+        <div className="h-60">
           <Bar data={skillsBarData} options={skillsBarOptions} />
         </div>
       </div>
@@ -230,7 +248,7 @@ export function EmployeeSkillsTable({ searchQuery = '' }) {
   );
 
   return (
-    <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 shadow-[0_1px_3px_rgba(15,23,42,0.03)] overflow-hidden">
+    <div className="dashboard-card-hover rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 shadow-[0_1px_3px_rgba(15,23,42,0.03)] overflow-hidden">
       <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
         <div>
           <h3 className="text-base font-semibold text-[#0B1B3B] dark:text-white">
@@ -325,7 +343,7 @@ export function EmployeeInsightsPanel() {
         {EMPLOYEE_PORTAL_DATA.aiCareerInsights.map((insight) => (
           <div
             key={insight.id}
-            className="rounded-xl bg-slate-50/80 dark:bg-[#081020] border border-slate-200/80 dark:border-slate-800 p-4 space-y-2"
+            className="dashboard-card-hover rounded-xl bg-slate-50/80 dark:bg-[#081020] border border-slate-200/80 dark:border-slate-800 p-4 space-y-2"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-semibold text-[#0B1B3B] dark:text-white">
@@ -381,7 +399,7 @@ export function EmployeeTrainingGrid({
         {items.map((rec) => (
           <div
             key={rec.id}
-            className="rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-slate-50/60 dark:bg-[#081020] p-4 space-y-3"
+            className="dashboard-card-hover rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-slate-50/60 dark:bg-[#081020] p-4 space-y-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -440,7 +458,7 @@ const EMP_ACT_ICONS = {
 
 export function EmployeeRecentActivities() {
   return (
-    <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+    <div className="dashboard-card-hover rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
       <div className="pb-4 border-b border-slate-100 dark:border-slate-800">
         <h3 className="text-base font-semibold text-[#0B1B3B] dark:text-white">
           My Recent Activities

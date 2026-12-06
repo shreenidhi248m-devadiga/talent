@@ -280,7 +280,7 @@ export function AnalyticsCharts({ darkMode = false }) {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-      <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+      <div className="dashboard-card-hover rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-[15px] font-semibold text-[#0B1B3B] dark:text-white">
             Performance by Department
@@ -292,7 +292,7 @@ export function AnalyticsCharts({ darkMode = false }) {
         </div>
       </div>
 
-      <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+      <div className="dashboard-card-hover rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
         <div className="flex items-center justify-between mb-1">
           <h3 className="text-[15px] font-semibold text-[#0B1B3B] dark:text-white">
             Workforce Performance Trends
@@ -304,7 +304,7 @@ export function AnalyticsCharts({ darkMode = false }) {
         </div>
       </div>
 
-      <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+      <div className="dashboard-card-hover rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-[15px] font-semibold text-[#0B1B3B] dark:text-white">
             Skill Gap Distribution
@@ -316,7 +316,7 @@ export function AnalyticsCharts({ darkMode = false }) {
         </div>
       </div>
 
-      <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+      <div className="dashboard-card-hover rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
         <div className="flex items-center justify-between mb-1">
           <h3 className="text-[15px] font-semibold text-[#0B1B3B] dark:text-white">
             Employee Training Progress

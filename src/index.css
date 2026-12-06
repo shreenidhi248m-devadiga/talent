@@ -82,3 +82,21 @@
     linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
 }
+
+/* Smooth hover highlight for dashboard cards and metric boxes */
+.dashboard-card-hover {
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.dashboard-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(13, 148, 136, 0.65);
+  background-color: #f6fefc;
+  box-shadow: 0 12px 26px -10px rgba(13, 148, 136, 0.22), 0 0 0 1px rgba(13, 148, 136, 0.15);
+}
+
+.dark .dashboard-card-hover:hover {
+  border-color: rgba(45, 212, 191, 0.65);
+  background-color: #0e1c36;
+  box-shadow: 0 12px 26px -10px rgba(20, 184, 166, 0.22), 0 0 0 1px rgba(45, 212, 191, 0.2);
+}

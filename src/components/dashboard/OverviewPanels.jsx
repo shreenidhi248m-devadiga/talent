@@ -37,7 +37,7 @@ export function DepartmentPerformanceTable({ searchQuery = '' }) {
   );
 
   return (
-    <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 shadow-[0_1px_3px_rgba(15,23,42,0.03)] overflow-hidden">
+    <div className="dashboard-card-hover rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 shadow-[0_1px_3px_rgba(15,23,42,0.03)] overflow-hidden">
       <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
         <h3 className="text-[15px] font-semibold text-[#0B1B3B] dark:text-white">
           Department Performance
@@ -112,7 +112,7 @@ export function DepartmentPerformanceTable({ searchQuery = '' }) {
 
 export function AiInsightsPanel() {
   return (
-    <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+    <div className="dashboard-card-hover rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
       <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-[#0D9488] dark:text-[#2DD4BF]" />
@@ -129,7 +129,7 @@ export function AiInsightsPanel() {
         {AI_INSIGHTS.map((insight) => (
           <div
             key={insight.id}
-            className="rounded-xl bg-slate-50/80 dark:bg-[#081020] border border-slate-200/80 dark:border-slate-800 p-4 space-y-1.5"
+            className="dashboard-card-hover rounded-xl bg-slate-50/80 dark:bg-[#081020] border border-slate-200/80 dark:border-slate-800 p-4 space-y-1.5"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-semibold text-[#0B1B3B] dark:text-white">
@@ -164,7 +164,7 @@ export function TrainingRecommendationsGrid({
   );
 
   return (
-    <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+    <div className="dashboard-card-hover rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
       <div className="flex items-center justify-between gap-2 mb-4">
         <div className="flex items-center gap-2">
           <GraduationCap className="w-4 h-4 text-[#0D9488] dark:text-[#2DD4BF]" />
@@ -181,7 +181,7 @@ export function TrainingRecommendationsGrid({
         {items.map((rec) => (
           <div
             key={rec.id}
-            className="rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-slate-50/60 dark:bg-[#081020] p-4 flex flex-col justify-between gap-4 hover:border-[#0D9488]/60 transition-colors"
+            className="dashboard-card-hover rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-slate-50/60 dark:bg-[#081020] p-4 flex flex-col justify-between gap-4"
           >
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2 text-xs">
@@ -233,7 +233,7 @@ const ACTIVITY_ICONS = {
 
 export function RecentActivitiesFeed() {
   return (
-    <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+    <div className="dashboard-card-hover rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
       <div className="pb-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
         <h3 className="text-base font-semibold text-[#0B1B3B] dark:text-white">
           Recent Activities
