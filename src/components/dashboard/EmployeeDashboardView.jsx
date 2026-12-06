@@ -263,28 +263,28 @@ export function EmployeeSkillsTable({ searchQuery = '' }) {
         </span>
       </div>
 
-      <div className="overflow-x-auto">
+      <div>
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-slate-50/80 dark:bg-[#081020] border-b border-slate-100 dark:border-slate-800 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              <th className="py-3 px-5">Skill Name</th>
-              <th className="py-3 px-4">Current vs. Target</th>
-              <th className="py-3 px-4">Status</th>
-              <th className="py-3 px-5">Next Action</th>
+            <tr className="bg-slate-50/80 dark:bg-[#081020] border-b border-slate-100 dark:border-slate-800 text-[11.5px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <th className="py-3 pl-5 pr-2.5">Skill Name</th>
+              <th className="py-3 px-2.5">Current vs. Target</th>
+              <th className="py-3 px-2.5">Status</th>
+              <th className="py-3 pl-2.5 pr-5">Next Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-[14.5px]">
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-[13.5px]">
             {rows.map((item) => (
               <tr
                 key={item.skill}
                 className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors"
               >
-                <td className="py-3.5 px-5 font-semibold text-[#0B1B3B] dark:text-white whitespace-nowrap">
+                <td className="py-3.5 pl-5 pr-2.5 font-semibold text-[#0B1B3B] dark:text-white leading-snug">
                   {item.skill}
                 </td>
-                <td className="py-3.5 px-4 min-w-[190px]">
-                  <div className="flex items-center gap-3">
-                    <div className="relative flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden max-w-[110px]">
+                <td className="py-3.5 px-2.5">
+                  <div className="flex items-center gap-2">
+                    <div className="relative w-14 sm:w-16 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden shrink-0">
                       <div
                         className="h-full rounded-full bg-[#0D9488] dark:bg-[#14B8A6]"
                         style={{ width: `${item.current}%` }}
@@ -294,21 +294,21 @@ export function EmployeeSkillsTable({ searchQuery = '' }) {
                         style={{ left: `${item.target}%` }}
                       />
                     </div>
-                    <span className="text-[13px] font-semibold text-[#0B1B3B] dark:text-white tabular-nums">
+                    <span className="text-xs font-semibold text-[#0B1B3B] dark:text-white tabular-nums whitespace-nowrap">
                       {item.current}% / {item.target}%
                     </span>
                   </div>
                 </td>
-                <td className="py-3.5 px-4 whitespace-nowrap">
+                <td className="py-3.5 px-2.5 whitespace-nowrap">
                   <span
-                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
+                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11.5px] font-medium border ${
                       SKILL_STATUS_STYLE[item.status] || SKILL_STATUS_STYLE['On Track']
                     }`}
                   >
                     {item.status}
                   </span>
                 </td>
-                <td className="py-3.5 px-5 text-[13.5px] font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                <td className="py-3.5 pl-2.5 pr-5 text-[13px] font-medium text-slate-700 dark:text-slate-300 leading-snug">
                   {item.action}
                 </td>
               </tr>
