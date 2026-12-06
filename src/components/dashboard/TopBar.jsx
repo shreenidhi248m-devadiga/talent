@@ -19,6 +19,7 @@ export function TopBar({
   onOpenMobileSidebar,
   onOpenComplaint,
   onOpenProfileSettings,
+  onViewPhoto,
   notifications = [],
   readNotificationIds = [],
   onMarkNotificationRead,
@@ -233,37 +234,46 @@ export function TopBar({
           )}
         </div>
 
-        {/* User Profile & Avatar (Click to open Profile Settings) */}
-        <div className="pl-2.5 border-l border-slate-200 dark:border-slate-800 shrink-0">
-          <button
-            type="button"
-            onClick={onOpenProfileSettings}
-            className="flex items-center gap-2.5 px-2 py-1 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition-colors cursor-pointer text-left"
-            aria-label="Open profile settings"
-            title="Open profile settings"
-          >
-            {adminUser?.avatarUrl ? (
+        {/* User Profile & Avatar (Click photo to view full photo; click profile to open Profile Settings) */}
+        <div className="pl-2.5 border-l border-slate-200 dark:border-slate-800 shrink-0 flex items-center gap-1.5">
+          {adminUser?.avatarUrl ? (
+            <button
+              type="button"
+              onClick={() => onViewPhoto?.()}
+              className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] cursor-pointer shrink-0 hover:opacity-90 transition-opacity"
+              aria-label="View full profile photo"
+              title="View full photo"
+            >
               <img
                 src={adminUser.avatarUrl}
                 alt={adminUser?.fullName || 'Profile photo'}
-                className="w-8 h-8 rounded-full object-cover ring-2 ring-[#CCFBF1] dark:ring-[#0D9488]/30 shrink-0"
+                className="w-8 h-8 rounded-full object-cover ring-2 ring-[#CCFBF1] dark:ring-[#0D9488]/30"
               />
-            ) : (
-              <div
-                className="w-8 h-8 rounded-full bg-[#0B1B3B] dark:bg-[#0D9488] text-white text-xs font-semibold flex items-center justify-center ring-2 ring-[#CCFBF1] dark:ring-[#0D9488]/30 shrink-0"
-                aria-hidden="true"
-              >
-                {initials}
-              </div>
-            )}
-            <div className="hidden sm:block leading-tight whitespace-nowrap">
-              <p className="text-[13px] font-semibold text-[#0B1B3B] dark:text-white">
-                {adminUser?.fullName || (isEmployee ? 'Rohan Kulkarni' : 'Priya Nair')}
-              </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {adminUser?.jobTitle || (isEmployee ? 'Employee' : 'HR Admin')}
-              </p>
-            </div>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenProfileSettings}
+              className="w-8 h-8 rounded-full bg-[#0B1B3B] dark:bg-[#0D9488] text-white text-xs font-semibold flex items-center justify-center ring-2 ring-[#CCFBF1] dark:ring-[#0D9488]/30 shrink-0 cursor-pointer"
+              aria-label="Open profile settings"
+              title="Open profile settings"
+            >
+              {initials}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onOpenProfileSettings}
+            className="hidden sm:block px-1.5 py-1 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition-colors cursor-pointer text-left leading-tight whitespace-nowrap"
+            aria-label="Open profile settings"
+            title="Open profile settings"
+          >
+            <p className="text-[13px] font-semibold text-[#0B1B3B] dark:text-white">
+              {adminUser?.fullName || (isEmployee ? 'Rohan Kulkarni' : 'Priya Nair')}
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {adminUser?.jobTitle || (isEmployee ? 'Employee' : 'HR Admin')}
+            </p>
           </button>
         </div>
       </div>

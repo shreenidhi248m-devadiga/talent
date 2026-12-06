@@ -439,7 +439,7 @@ function compressAvatarFile(file, callback) {
     const dataUrl = reader.result;
     const img = new Image();
     img.onload = () => {
-      const maxDim = 256;
+      const maxDim = 720;
       const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(img.width * scale));
@@ -447,7 +447,7 @@ function compressAvatarFile(file, callback) {
       const ctx = canvas.getContext('2d');
       if (ctx) {
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        callback(canvas.toDataURL('image/jpeg', 0.85));
+        callback(canvas.toDataURL('image/jpeg', 0.88));
       } else {
         callback(dataUrl);
       }
@@ -458,11 +458,59 @@ function compressAvatarFile(file, callback) {
   reader.readAsDataURL(file);
 }
 
+export function ProfilePhotoModal({ open, photoUrl, name, onClose }) {
+  useEffect(() => {
+    if (!open) return;
+    const handleKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [open, onClose]);
+
+  if (!open || !photoUrl) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Full profile photo"
+      onClick={onClose}
+    >
+      <div
+        className="relative max-w-[92vw] max-h-[88vh] flex flex-col items-center gap-3 animate-fade-up"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-[#0B1B3B] text-white border border-white/20 shadow-lg flex items-center justify-center hover:bg-[#132852] cursor-pointer"
+          aria-label="Close full photo"
+        >
+          <X className="w-4 h-4" />
+        </button>
+        <img
+          src={photoUrl}
+          alt={name || 'Profile photo'}
+          className="max-w-[90vw] max-h-[80vh] w-auto h-auto rounded-2xl object-contain shadow-2xl border border-white/15 bg-black/30"
+        />
+        {name && (
+          <span className="px-3.5 py-1 rounded-full bg-[#0B1B3B]/90 text-white text-xs font-medium border border-white/15">
+            {name}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function SettingsView({
   darkMode,
   onToggleDarkMode,
   adminUser,
   onUpdateUser,
+  onViewPhoto,
 }) {
   const isEmployee = adminUser?.role === 'employee';
   const fileInputRef = useRef(null);
@@ -568,11 +616,19 @@ export function SettingsView({
         {/* Profile Photo Upload from Gallery / Folder */}
         <div className="flex flex-wrap items-center gap-5">
           {profile.avatarUrl ? (
-            <img
-              src={profile.avatarUrl}
-              alt={profile.fullName}
-              className="w-20 h-20 rounded-full object-cover ring-2 ring-[#CCFBF1] dark:ring-[#0D9488]/40 shrink-0"
-            />
+            <button
+              type="button"
+              onClick={() => onViewPhoto?.(profile.avatarUrl)}
+              className="relative group rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] cursor-pointer shrink-0"
+              aria-label="View full profile photo"
+              title="Click to view full photo"
+            >
+              <img
+                src={profile.avatarUrl}
+                alt={profile.fullName}
+                className="w-20 h-20 rounded-full object-cover ring-2 ring-[#CCFBF1] dark:ring-[#0D9488]/40 group-hover:opacity-90 transition-opacity"
+              />
+            </button>
           ) : (
             <div className="w-20 h-20 rounded-full bg-[#0B1B3B] dark:bg-[#0D9488] text-white text-xl font-bold flex items-center justify-center ring-2 ring-[#CCFBF1] dark:ring-[#0D9488]/30 shrink-0">
               {initials}
@@ -611,7 +667,9 @@ export function SettingsView({
               )}
             </div>
             <p className="text-xs text-slate-400">
-              Supports PNG, JPG, or WEBP selected from your gallery or folder.
+              {profile.avatarUrl
+                ? 'Click your photo to view full size, or choose another from your gallery or folder.'
+                : 'Supports PNG, JPG, or WEBP selected from your gallery or folder.'}
             </p>
           </div>
         </div>

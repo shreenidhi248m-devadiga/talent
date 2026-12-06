@@ -18,6 +18,7 @@ import {
   EmployeeManagementView,
   ReportsView,
   SettingsView,
+  ProfilePhotoModal,
 } from './components/dashboard/DashboardSections';
 import {
   EmployeeKpiCards,
@@ -112,6 +113,7 @@ export default function App() {
   const [contactOpen, setContactOpen] = useState(false);
   const [legalType, setLegalType] = useState(null); // 'privacy' | 'terms' | null
   const [complaintModalOpen, setComplaintModalOpen] = useState(false);
+  const [photoModalOpen, setPhotoModalOpen] = useState(false);
   const [complaints, setComplaints] = useState(() => {
     try {
       const saved = localStorage.getItem('talentmetric-complaints');
@@ -492,6 +494,7 @@ export default function App() {
             onToggleDarkMode={() => setDarkMode((prev) => !prev)}
             adminUser={currentUser}
             onUpdateUser={handleUpdateUser}
+            onViewPhoto={() => setPhotoModalOpen(true)}
           />
         );
       case 'dashboard':
@@ -591,6 +594,7 @@ export default function App() {
             onToggleDarkMode={() => setDarkMode((prev) => !prev)}
             adminUser={currentUser}
             onUpdateUser={handleUpdateUser}
+            onViewPhoto={() => setPhotoModalOpen(true)}
           />
         );
       case 'dashboard':
@@ -656,6 +660,7 @@ export default function App() {
             setActiveTab('settings');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
+          onViewPhoto={() => setPhotoModalOpen(true)}
           notifications={activeNotifications}
           readNotificationIds={readNotificationIds}
           onMarkNotificationRead={handleMarkNotificationRead}
@@ -688,6 +693,13 @@ export default function App() {
         )}
         onApprove={handleApproveTraining}
         onClose={() => setSelectedTraining(null)}
+      />
+
+      <ProfilePhotoModal
+        open={photoModalOpen}
+        photoUrl={currentUser?.avatarUrl}
+        name={currentUser?.fullName}
+        onClose={() => setPhotoModalOpen(false)}
       />
 
       {isEmployee && (
