@@ -12,6 +12,7 @@ import {
   Plus,
   X,
   Pencil,
+  TrendingUp,
 } from 'lucide-react';
 import { Bar, Line } from 'react-chartjs-2';
 import { EMPLOYEE_PORTAL_DATA } from '../../data/dashboardData';
@@ -511,6 +512,136 @@ export function EmployeeSkillsTable({
           </tbody>
         </table>
       </div>
+    </div>
+  );
+}
+
+export function EmployeeSkillImprovementPanel({
+  skills = EMPLOYEE_PORTAL_DATA.skillsBreakdown,
+  onUpdateSkill,
+}) {
+  const gaps = skills
+    .filter((s) => s.current < s.target)
+    .sort((a, b) => (b.target - b.current) - (a.target - a.current));
+  const onTargetCount = skills.length - gaps.length;
+  const avgReadiness = skills.length
+    ? Math.round(
+        skills.reduce(
+          (sum, s) => sum + Math.min(100, (s.current / Math.max(1, s.target)) * 100),
+          0
+        ) / skills.length
+      )
+    : 100;
+
+  const handleLogProgress = (item) => {
+    if (!onUpdateSkill) return;
+    const nextCurrent = Math.min(100, item.current + 5);
+    onUpdateSkill(item.skill, {
+      ...item,
+      current: nextCurrent,
+      status: computeSkillStatus(nextCurrent, item.target),
+    });
+  };
+
+  return (
+    <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)] space-y-5">
+      <div className="pb-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-xl bg-[#F0FDFA] dark:bg-[#0D9488]/15 border border-[#CCFBF1] dark:border-[#0D9488]/30 flex items-center justify-center text-[#0D9488] dark:text-[#2DD4BF]">
+            <Target className="w-4 h-4" />
+          </div>
+          <div>
+            <h3 className="text-base font-semibold text-[#0B1B3B] dark:text-white">
+              Skill Improvement Plan
+            </h3>
+            <p className="text-[13px] text-slate-500 dark:text-slate-400">
+              Focused targets and progress tracking to close your active skill gaps
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[#0B1B3B] dark:text-slate-200 tabular-nums">
+            {gaps.length} {gaps.length === 1 ? 'Gap' : 'Gaps'} to Close
+          </span>
+          <span className="px-2.5 py-1 rounded-lg bg-[#F0FDFA] dark:bg-[#0D9488]/15 text-[#0F766E] dark:text-[#2DD4BF] border border-[#CCFBF1] dark:border-[#0D9488]/30 tabular-nums">
+            {onTargetCount}/{skills.length} On Target • {avgReadiness}% Readiness
+          </span>
+        </div>
+      </div>
+
+      {gaps.length === 0 ? (
+        <div className="rounded-xl bg-[#F0FDFA]/60 dark:bg-[#0D9488]/10 border border-[#CCFBF1] dark:border-[#0D9488]/30 p-5 flex items-center gap-3">
+          <CheckCircle2 className="w-5 h-5 text-[#0D9488] dark:text-[#2DD4BF] shrink-0" />
+          <p className="text-sm font-medium text-[#0B1B3B] dark:text-white">
+            All {skills.length} core skills currently meet or exceed your role benchmark targets.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {gaps.map((item) => {
+            const gapPoints = item.target - item.current;
+            return (
+              <div
+                key={item.skill}
+                className="dashboard-card-hover rounded-xl bg-slate-50/80 dark:bg-[#081020] border border-slate-200/80 dark:border-slate-800 p-4 space-y-3"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h4 className="text-sm font-semibold text-[#0B1B3B] dark:text-white">
+                      {item.skill}
+                    </h4>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      Next Action: <span className="font-medium text-slate-700 dark:text-slate-200">{item.action}</span>
+                    </p>
+                  </div>
+                  <span
+                    className={`shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums ${
+                      SKILL_STATUS_STYLE[item.status] || SKILL_STATUS_STYLE['Moderate Gap']
+                    }`}
+                  >
+                    -{gapPoints}% to target
+                  </span>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs font-medium tabular-nums">
+                    <span className="text-slate-500 dark:text-slate-400">
+                      Current: <strong className="text-[#0B1B3B] dark:text-white">{item.current}%</strong>
+                    </span>
+                    <span className="text-[#0F766E] dark:text-[#2DD4BF]">
+                      Target: {item.target}%
+                    </span>
+                  </div>
+                  <div className="relative h-2 w-full rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#0D9488] dark:bg-[#14B8A6] transition-all duration-300"
+                      style={{ width: `${item.current}%` }}
+                    />
+                    <div
+                      className="absolute top-0 bottom-0 w-0.5 bg-[#0B1B3B] dark:bg-white"
+                      style={{ left: `${item.target}%` }}
+                    />
+                  </div>
+                </div>
+
+                {onUpdateSkill && (
+                  <div className="pt-1 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => handleLogProgress(item)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF] bg-[#F0FDFA] dark:bg-[#0D9488]/15 hover:bg-[#CCFBF1] dark:hover:bg-[#0D9488]/25 border border-[#99F6E4] dark:border-[#0D9488]/35 transition-colors cursor-pointer"
+                    >
+                      <TrendingUp className="w-3.5 h-3.5" />
+                      Log +5% Improvement
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

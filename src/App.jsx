@@ -24,6 +24,7 @@ import {
   EmployeeKpiCards,
   EmployeeAnalyticsCharts,
   EmployeeSkillsTable,
+  EmployeeSkillImprovementPanel,
   EmployeeInsightsPanel,
   EmployeeTrainingGrid,
   EmployeeRecentActivities,
@@ -514,7 +515,10 @@ export default function App() {
               onUpdateSkill={handleUpdateEmployeeSkill}
               onRemoveSkill={handleRemoveEmployeeSkill}
             />
-            <EmployeeInsightsPanel />
+            <EmployeeSkillImprovementPanel
+              skills={employeeSkills}
+              onUpdateSkill={handleUpdateEmployeeSkill}
+            />
           </div>
         );
       case 'ai-insights':
