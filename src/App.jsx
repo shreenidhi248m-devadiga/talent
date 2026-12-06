@@ -45,7 +45,11 @@ import { FinalCTA } from './components/FinalCTA';
 import { Footer } from './components/Footer';
 import { ContactModal, LegalModal } from './components/Modals';
 import { LandingAiAssistant } from './components/LandingAiAssistant';
-import { NOTIFICATIONS, EMPLOYEE_NOTIFICATIONS } from './data/dashboardData';
+import {
+  NOTIFICATIONS,
+  EMPLOYEE_NOTIFICATIONS,
+  EMPLOYEE_PORTAL_DATA,
+} from './data/dashboardData';
 
 const INITIAL_COMPLAINTS = [
   {
@@ -182,6 +186,18 @@ export default function App() {
     }
     return [];
   });
+  const [employeeSkills, setEmployeeSkills] = useState(() => {
+    try {
+      const saved = localStorage.getItem('talentmetric-employee-skills');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+    return EMPLOYEE_PORTAL_DATA.skillsBreakdown;
+  });
 
   const [darkMode, setDarkMode] = useState(() => {
     try {
@@ -258,6 +274,41 @@ export default function App() {
       // Ignore storage access errors
     }
   }, [readNotificationIds]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        'talentmetric-employee-skills',
+        JSON.stringify(employeeSkills)
+      );
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [employeeSkills]);
+
+  const handleAddEmployeeSkill = (newSkill) => {
+    setEmployeeSkills((prev) => {
+      const exists = prev.some(
+        (s) => s.skill.toLowerCase() === newSkill.skill.toLowerCase()
+      );
+      if (exists) {
+        return prev.map((s) =>
+          s.skill.toLowerCase() === newSkill.skill.toLowerCase() ? newSkill : s
+        );
+      }
+      return [...prev, newSkill];
+    });
+  };
+
+  const handleRemoveEmployeeSkill = (skillName) => {
+    setEmployeeSkills((prev) => prev.filter((s) => s.skill !== skillName));
+  };
+
+  const handleUpdateEmployeeSkill = (originalSkillName, updatedSkill) => {
+    setEmployeeSkills((prev) =>
+      prev.map((s) => (s.skill === originalSkillName ? updatedSkill : s))
+    );
+  };
 
   const handleApproveTraining = (trainingId) => {
     if (!trainingId) return;
@@ -450,13 +501,19 @@ export default function App() {
         return (
           <div className="space-y-6">
             <EmployeeKpiCards />
-            <EmployeeAnalyticsCharts darkMode={darkMode} />
+            <EmployeeAnalyticsCharts darkMode={darkMode} skills={employeeSkills} />
           </div>
         );
       case 'skill-gaps':
         return (
           <div className="space-y-6">
-            <EmployeeSkillsTable searchQuery={searchQuery} />
+            <EmployeeSkillsTable
+              searchQuery={searchQuery}
+              skills={employeeSkills}
+              onAddSkill={handleAddEmployeeSkill}
+              onUpdateSkill={handleUpdateEmployeeSkill}
+              onRemoveSkill={handleRemoveEmployeeSkill}
+            />
             <EmployeeInsightsPanel />
           </div>
         );
@@ -502,10 +559,16 @@ export default function App() {
         return (
           <div className="space-y-6">
             <EmployeeKpiCards />
-            <EmployeeAnalyticsCharts darkMode={darkMode} />
+            <EmployeeAnalyticsCharts darkMode={darkMode} skills={employeeSkills} />
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
               <div className="xl:col-span-7">
-                <EmployeeSkillsTable searchQuery={searchQuery} />
+                <EmployeeSkillsTable
+                  searchQuery={searchQuery}
+                  skills={employeeSkills}
+                  onAddSkill={handleAddEmployeeSkill}
+                  onUpdateSkill={handleUpdateEmployeeSkill}
+                  onRemoveSkill={handleRemoveEmployeeSkill}
+                />
               </div>
               <div className="xl:col-span-5">
                 <EmployeeInsightsPanel />
