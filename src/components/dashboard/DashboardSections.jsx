@@ -177,8 +177,53 @@ export function TrainingDetailModal({
   );
 }
 
+function parseGapPercent(skillGap = '') {
+  const match = String(skillGap).match(/-(\d+)%/);
+  return match ? Number(match[1]) : 0;
+}
+
+function parseGapSubject(skillGap = '') {
+  if (!skillGap || skillGap === 'None') return 'None';
+  return String(skillGap).replace(/\s*\(-?\d+%\)\s*$/, '').trim();
+}
+
+function getTrainingPriority(emp) {
+  const gap = parseGapPercent(emp.skillGap);
+  if (emp.status === 'Action Needed' || gap >= 15) {
+    return {
+      label: 'High Training Need',
+      rank: 3,
+      badge:
+        'bg-[#0B1B3B] text-white border-[#0B1B3B] dark:bg-rose-500/20 dark:text-rose-300 dark:border-rose-500/40',
+    };
+  }
+  if (emp.status === 'Moderate Gap' || gap >= 10) {
+    return {
+      label: 'More Training Needed',
+      rank: 2,
+      badge:
+        'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
+    };
+  }
+  if (gap > 0 || emp.skillGap !== 'None') {
+    return {
+      label: 'Light Training Need',
+      rank: 1,
+      badge:
+        'bg-slate-100 text-[#0B1B3B] border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-600',
+    };
+  }
+  return {
+    label: 'On Target',
+    rank: 0,
+    badge:
+      'bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] dark:border-[#0D9488]/40',
+  };
+}
+
 export function EmployeeManagementView({ searchQuery = '' }) {
   const [deptFilter, setDeptFilter] = useState('All');
+  const [onlyNeedsTraining, setOnlyNeedsTraining] = useState(false);
   const [employees, setEmployees] = useState(EMPLOYEES_DIRECTORY);
   const [showAdd, setShowAdd] = useState(false);
   const [newEmp, setNewEmp] = useState({
@@ -188,17 +233,33 @@ export function EmployeeManagementView({ searchQuery = '' }) {
     performance: '85.0',
   });
 
+  const trainingPriorityList = [...employees]
+    .filter((e) => getTrainingPriority(e).rank > 0)
+    .sort((a, b) => {
+      const gapDiff = parseGapPercent(b.skillGap) - parseGapPercent(a.skillGap);
+      if (gapDiff !== 0) return gapDiff;
+      return a.performance - b.performance;
+    });
+
   const q = searchQuery.trim().toLowerCase();
-  const filtered = employees.filter((e) => {
-    const matchesDept = deptFilter === 'All' || e.department === deptFilter;
-    const matchesQuery =
-      !q ||
-      e.name.toLowerCase().includes(q) ||
-      e.id.toLowerCase().includes(q) ||
-      e.role.toLowerCase().includes(q) ||
-      e.department.toLowerCase().includes(q);
-    return matchesDept && matchesQuery;
-  });
+  const filtered = employees
+    .filter((e) => {
+      const matchesDept = deptFilter === 'All' || e.department === deptFilter;
+      const matchesNeed = !onlyNeedsTraining || getTrainingPriority(e).rank > 0;
+      const matchesQuery =
+        !q ||
+        e.name.toLowerCase().includes(q) ||
+        e.id.toLowerCase().includes(q) ||
+        e.role.toLowerCase().includes(q) ||
+        e.department.toLowerCase().includes(q) ||
+        e.skillGap.toLowerCase().includes(q);
+      return matchesDept && matchesNeed && matchesQuery;
+    })
+    .sort((a, b) =>
+      onlyNeedsTraining
+        ? parseGapPercent(b.skillGap) - parseGapPercent(a.skillGap)
+        : 0
+    );
 
   const handleAddEmployee = (e) => {
     e.preventDefault();
@@ -222,6 +283,67 @@ export function EmployeeManagementView({ searchQuery = '' }) {
 
   return (
     <div className="space-y-5">
+      {/* Training Priority Overview: Who needs more training and in which subject */}
+      <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-[#F0FDFA] dark:bg-[#0D9488]/15 border border-[#CCFBF1] dark:border-[#0D9488]/30 flex items-center justify-center text-[#0D9488] dark:text-[#2DD4BF]">
+              <GraduationCap className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="text-base font-semibold text-[#0B1B3B] dark:text-white">
+                Employees Needing More Training
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Ranked by skill gap severity, showing each person and the exact subject needing training
+              </p>
+            </div>
+          </div>
+          <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#F0FDFA] dark:bg-[#0D9488]/15 text-[#0F766E] dark:text-[#2DD4BF] border border-[#CCFBF1] dark:border-[#0D9488]/30">
+            {trainingPriorityList.length} Employees Flagged
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+          {trainingPriorityList.slice(0, 4).map((emp, idx) => {
+            const priority = getTrainingPriority(emp);
+            const subject = parseGapSubject(emp.skillGap);
+            const gap = parseGapPercent(emp.skillGap);
+            return (
+              <div
+                key={emp.id}
+                className="dashboard-card-hover rounded-xl bg-slate-50/80 dark:bg-[#081020] border border-slate-200/80 dark:border-slate-800 p-3.5 space-y-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-[#0D9488] dark:text-[#2DD4BF] uppercase tracking-wider">
+                    Priority #{idx + 1}
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10.5px] font-semibold border ${priority.badge}`}
+                  >
+                    {gap > 0 ? `-${gap}% gap` : priority.label}
+                  </span>
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-[#0B1B3B] dark:text-white truncate">
+                    {emp.name}
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {emp.department} • {emp.performance}% score
+                  </p>
+                </div>
+                <div className="pt-2 border-t border-slate-200/70 dark:border-slate-800 text-xs">
+                  <p className="text-slate-500 dark:text-slate-400">Subject Needing Training:</p>
+                  <p className="font-semibold text-[#0B1B3B] dark:text-[#2DD4BF] mt-0.5 truncate">
+                    {subject}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {['All', ...DEPARTMENT_PERFORMANCE.map((d) => d.name)].map((dept) => (
@@ -229,15 +351,24 @@ export function EmployeeManagementView({ searchQuery = '' }) {
               key={dept}
               type="button"
               onClick={() => setDeptFilter(dept)}
-              className={`px-3.5 py-1.5 rounded-xl text-[13px] font-medium transition-colors cursor-pointer ${
-                deptFilter === dept
-                  ? 'bg-[#0B1B3B] text-white dark:bg-[#0D9488]'
-                  : 'bg-white dark:bg-[#0B1528] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-[#0D9488]/50'
-              }`}
+              className={`px-3.5 py-1.5 rounded-xl text-[13px] font-medium transition-colors cursor-pointer ${deptFilter === dept
+                ? 'bg-[#0B1B3B] text-white dark:bg-[#0D9488]'
+                : 'bg-white dark:bg-[#0B1528] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-[#0D9488]/50'
+                }`}
             >
               {dept}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => setOnlyNeedsTraining((prev) => !prev)}
+            className={`px-3.5 py-1.5 rounded-xl text-[13px] font-semibold transition-colors cursor-pointer border ${onlyNeedsTraining
+              ? 'bg-[#0D9488] text-white border-[#0D9488]'
+              : 'bg-[#F0FDFA] dark:bg-[#0D9488]/15 text-[#0F766E] dark:text-[#2DD4BF] border-[#CCFBF1] dark:border-[#0D9488]/30 hover:border-[#0D9488]'
+              }`}
+          >
+            Needs More Training ({trainingPriorityList.length})
+          </button>
         </div>
 
         <button
@@ -328,37 +459,48 @@ export function EmployeeManagementView({ searchQuery = '' }) {
                 <th className="py-3.5 px-5">Employee</th>
                 <th className="py-3.5 px-4">Department</th>
                 <th className="py-3.5 px-4">Performance</th>
-                <th className="py-3.5 px-4">Identified Skill Gap</th>
+                <th className="py-3.5 px-4">Subject Needing Training</th>
+                <th className="py-3.5 px-4">Training Priority</th>
                 <th className="py-3.5 px-5">Assigned Training</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-              {filtered.map((emp) => (
-                <tr
-                  key={emp.id}
-                  className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors"
-                >
-                  <td className="py-4 px-5 whitespace-nowrap">
-                    <p className="text-[15px] font-semibold text-[#0B1B3B] dark:text-white">
-                      {emp.name}{' '}
-                      <span className="text-xs font-normal text-slate-400">({emp.id})</span>
-                    </p>
-                    <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">{emp.role}</p>
-                  </td>
-                  <td className="py-4 px-4 text-sm font-semibold text-[#0B1B3B] dark:text-slate-200 whitespace-nowrap">
-                    {emp.department}
-                  </td>
-                  <td className="py-4 px-4 text-[15px] font-semibold text-[#0F766E] dark:text-[#2DD4BF] tabular-nums whitespace-nowrap">
-                    {emp.performance}%
-                  </td>
-                  <td className="py-4 px-4 text-sm text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                    {emp.skillGap}
-                  </td>
-                  <td className="py-4 px-5 text-sm font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                    {emp.training}
-                  </td>
-                </tr>
-              ))}
+              {filtered.map((emp) => {
+                const priority = getTrainingPriority(emp);
+                return (
+                  <tr
+                    key={emp.id}
+                    className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors"
+                  >
+                    <td className="py-4 px-5 whitespace-nowrap">
+                      <p className="text-[15px] font-semibold text-[#0B1B3B] dark:text-white">
+                        {emp.name}{' '}
+                        <span className="text-xs font-normal text-slate-400">({emp.id})</span>
+                      </p>
+                      <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">{emp.role}</p>
+                    </td>
+                    <td className="py-4 px-4 text-sm font-semibold text-[#0B1B3B] dark:text-slate-200 whitespace-nowrap">
+                      {emp.department}
+                    </td>
+                    <td className="py-4 px-4 text-[15px] font-semibold text-[#0F766E] dark:text-[#2DD4BF] tabular-nums whitespace-nowrap">
+                      {emp.performance}%
+                    </td>
+                    <td className="py-4 px-4 text-sm text-slate-700 dark:text-slate-200 whitespace-nowrap font-medium">
+                      {emp.skillGap}
+                    </td>
+                    <td className="py-4 px-4 whitespace-nowrap">
+                      <span
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${priority.badge}`}
+                      >
+                        {priority.label}
+                      </span>
+                    </td>
+                    <td className="py-4 px-5 text-sm font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                      {emp.training}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -878,11 +1020,10 @@ export function SettingsView({
           <button
             type="button"
             onClick={() => setAiAlerts((prev) => !prev)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-              aiAlerts
-                ? 'bg-[#0D9488] text-white'
-                : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-            }`}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${aiAlerts
+              ? 'bg-[#0D9488] text-white'
+              : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+              }`}
           >
             {aiAlerts ? 'Enabled' : 'Paused'}
           </button>

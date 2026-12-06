@@ -134,23 +134,30 @@ export function Sidebar({
       </div>
 
       {/* Bottom Home & Logout Items */}
-      <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 space-y-1">
+      <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 space-y-2">
         {onGoHome && (
           <button
             type="button"
-            onClick={() => {
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
               onCloseMobile();
               onGoHome();
             }}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-[#0B1B3B] dark:hover:text-white transition-colors cursor-pointer"
+            title="Go to Landing Page"
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-semibold text-[#0F766E] dark:text-[#2DD4BF] bg-[#F0FDFA]/80 dark:bg-[#0D9488]/10 border border-[#CCFBF1] dark:border-[#0D9488]/30 hover:bg-[#CCFBF1]/60 dark:hover:bg-[#0D9488]/20 transition-colors cursor-pointer"
           >
-            <Home className="w-4 h-4 shrink-0 text-[#0D9488] dark:text-[#2DD4BF]" strokeWidth={1.9} />
+            <Home className="w-4 h-4 shrink-0 text-[#0D9488] dark:text-[#2DD4BF]" strokeWidth={2} />
             <span>Home</span>
           </button>
         )}
         <button
           type="button"
-          onClick={onLogout}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            onLogout();
+          }}
           className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-[#0B1B3B] dark:hover:text-white transition-colors cursor-pointer"
         >
           <LogOut className="w-4 h-4 shrink-0 text-slate-400" strokeWidth={1.9} />
