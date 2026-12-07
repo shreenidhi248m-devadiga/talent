@@ -62,19 +62,19 @@ export function TopBar({
     .toUpperCase();
 
   return (
-    <header className="sticky top-0 z-20 h-16 bg-white/95 dark:bg-[#0B1528]/95 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-20 h-16 bg-gradient-to-r from-[#E6FAF6] via-[#F0FDFA] to-[#E8F4FF] dark:from-[#0B1830] dark:via-[#0B2239] dark:to-[#092C38] backdrop-blur-md border-b border-[#99F6E4]/65 dark:border-[#0D9488]/30 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
       {/* Left: Mobile Menu Toggle + Page Title */}
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileSidebar}
-          className="lg:hidden p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+          className="lg:hidden p-2 rounded-lg border border-[#CCFBF1] dark:border-slate-700 bg-white/80 dark:bg-[#081020]/80 text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800"
           aria-label="Open navigation sidebar"
         >
           <Menu className="w-4 h-4" />
         </button>
         <div className="min-w-0">
-          <span className="text-[13px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate block">
+          <span className="text-[13px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 truncate block">
             {isEmployee ? 'Employee Workspace' : 'HR Admin Workspace'}
           </span>
         </div>
@@ -90,7 +90,7 @@ export function TopBar({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search..."
-            className="w-full pl-9 pr-8 py-1.5 text-sm bg-slate-50 dark:bg-[#081020] text-[#0F172A] dark:text-white placeholder:text-slate-400 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:bg-white dark:focus:bg-[#0D1A30] focus:ring-2 focus:ring-[#0D9488]/25 focus:border-[#0D9488] transition-all"
+            className="w-full pl-9 pr-8 py-1.5 text-sm bg-white/85 dark:bg-[#081020]/85 text-[#0F172A] dark:text-white placeholder:text-slate-400 border border-[#CCFBF1] dark:border-slate-700 rounded-xl focus:outline-none focus:bg-white dark:focus:bg-[#0D1A30] focus:ring-2 focus:ring-[#0D9488]/25 focus:border-[#0D9488] transition-all"
           />
           {searchQuery && (
             <button
@@ -105,7 +105,7 @@ export function TopBar({
         </div>
 
         {/* Current Date */}
-        <div className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#081020] border border-slate-200/80 dark:border-slate-800 text-[13px] font-medium text-slate-600 dark:text-slate-300">
+        <div className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/85 dark:bg-[#081020]/85 border border-[#CCFBF1] dark:border-slate-700 text-[13px] font-medium text-slate-600 dark:text-slate-300">
           <Calendar className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#2DD4BF]" />
           <span>{formattedDate}</span>
         </div>
@@ -115,7 +115,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenComplaint}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#081020] text-[13px] font-semibold text-slate-700 dark:text-slate-200 hover:text-[#0D9488] dark:hover:text-[#2DD4BF] hover:border-[#0D9488]/40 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#CCFBF1] dark:border-slate-700 bg-white/85 dark:bg-[#081020]/85 text-[13px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-white hover:text-[#0D9488] dark:hover:text-[#2DD4BF] hover:border-[#0D9488]/40 transition-colors cursor-pointer"
             aria-label="Submit a complaint"
             title="Submit a complaint"
           >
@@ -128,7 +128,7 @@ export function TopBar({
         <button
           type="button"
           onClick={onToggleDarkMode}
-          className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#081020] text-slate-600 dark:text-slate-300 hover:text-[#0B1B3B] dark:hover:text-[#2DD4BF] transition-colors cursor-pointer"
+          className="p-2 rounded-xl border border-[#CCFBF1] dark:border-slate-700 bg-white/85 dark:bg-[#081020]/85 text-slate-600 dark:text-slate-300 hover:bg-white hover:text-[#0B1B3B] dark:hover:text-[#2DD4BF] transition-colors cursor-pointer"
           aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
           title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
         >
@@ -140,7 +140,7 @@ export function TopBar({
           <button
             type="button"
             onClick={() => setNotifOpen((prev) => !prev)}
-            className="relative p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#081020] text-slate-600 dark:text-slate-300 hover:text-[#0B1B3B] dark:hover:text-white transition-colors cursor-pointer"
+            className="relative p-2 rounded-xl border border-[#CCFBF1] dark:border-slate-700 bg-white/85 dark:bg-[#081020]/85 text-slate-600 dark:text-slate-300 hover:bg-white hover:text-[#0B1B3B] dark:hover:text-white transition-colors cursor-pointer"
             aria-label="View notifications"
           >
             <Bell className="w-4 h-4" />
@@ -235,7 +235,7 @@ export function TopBar({
         </div>
 
         {/* User Profile & Avatar (Click photo to view full photo; click profile to open Profile Settings) */}
-        <div className="pl-2.5 border-l border-slate-200 dark:border-slate-800 shrink-0 flex items-center gap-1.5">
+        <div className="pl-2.5 border-l border-[#99F6E4]/70 dark:border-slate-700/80 shrink-0 flex items-center gap-1.5">
           {adminUser?.avatarUrl ? (
             <button
               type="button"
@@ -264,7 +264,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenProfileSettings}
-            className="hidden sm:block px-1.5 py-1 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition-colors cursor-pointer text-left leading-tight whitespace-nowrap"
+            className="hidden sm:block px-1.5 py-1 rounded-xl hover:bg-white/60 dark:hover:bg-slate-800/60 transition-colors cursor-pointer text-left leading-tight whitespace-nowrap"
             aria-label="Open profile settings"
             title="Open profile settings"
           >
