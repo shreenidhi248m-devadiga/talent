@@ -223,7 +223,6 @@ function getTrainingPriority(emp) {
 
 export function EmployeeManagementView({ searchQuery = '' }) {
   const [deptFilter, setDeptFilter] = useState('All');
-  const [onlyNeedsTraining, setOnlyNeedsTraining] = useState(false);
   const [employees, setEmployees] = useState(EMPLOYEES_DIRECTORY);
   const [showAdd, setShowAdd] = useState(false);
   const [newEmp, setNewEmp] = useState({
@@ -233,33 +232,26 @@ export function EmployeeManagementView({ searchQuery = '' }) {
     performance: '85.0',
   });
 
-  const trainingPriorityList = [...employees]
+  const q = searchQuery.trim().toLowerCase();
+  const filtered = employees.filter((e) => {
+    const matchesDept = deptFilter === 'All' || e.department === deptFilter;
+    const matchesQuery =
+      !q ||
+      e.name.toLowerCase().includes(q) ||
+      e.id.toLowerCase().includes(q) ||
+      e.role.toLowerCase().includes(q) ||
+      e.department.toLowerCase().includes(q) ||
+      e.skillGap.toLowerCase().includes(q);
+    return matchesDept && matchesQuery;
+  });
+
+  const trainingNeedRows = filtered
     .filter((e) => getTrainingPriority(e).rank > 0)
     .sort((a, b) => {
       const gapDiff = parseGapPercent(b.skillGap) - parseGapPercent(a.skillGap);
       if (gapDiff !== 0) return gapDiff;
       return a.performance - b.performance;
     });
-
-  const q = searchQuery.trim().toLowerCase();
-  const filtered = employees
-    .filter((e) => {
-      const matchesDept = deptFilter === 'All' || e.department === deptFilter;
-      const matchesNeed = !onlyNeedsTraining || getTrainingPriority(e).rank > 0;
-      const matchesQuery =
-        !q ||
-        e.name.toLowerCase().includes(q) ||
-        e.id.toLowerCase().includes(q) ||
-        e.role.toLowerCase().includes(q) ||
-        e.department.toLowerCase().includes(q) ||
-        e.skillGap.toLowerCase().includes(q);
-      return matchesDept && matchesNeed && matchesQuery;
-    })
-    .sort((a, b) =>
-      onlyNeedsTraining
-        ? parseGapPercent(b.skillGap) - parseGapPercent(a.skillGap)
-        : 0
-    );
 
   const handleAddEmployee = (e) => {
     e.preventDefault();
@@ -283,67 +275,6 @@ export function EmployeeManagementView({ searchQuery = '' }) {
 
   return (
     <div className="space-y-5">
-      {/* Training Priority Overview: Who needs more training and in which subject */}
-      <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#F0FDFA] dark:bg-[#0D9488]/15 border border-[#CCFBF1] dark:border-[#0D9488]/30 flex items-center justify-center text-[#0D9488] dark:text-[#2DD4BF]">
-              <GraduationCap className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 className="text-base font-semibold text-[#0B1B3B] dark:text-white">
-                Employees Needing More Training
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Ranked by skill gap severity, showing each person and the exact subject needing training
-              </p>
-            </div>
-          </div>
-          <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#F0FDFA] dark:bg-[#0D9488]/15 text-[#0F766E] dark:text-[#2DD4BF] border border-[#CCFBF1] dark:border-[#0D9488]/30">
-            {trainingPriorityList.length} Employees Flagged
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-          {trainingPriorityList.slice(0, 4).map((emp, idx) => {
-            const priority = getTrainingPriority(emp);
-            const subject = parseGapSubject(emp.skillGap);
-            const gap = parseGapPercent(emp.skillGap);
-            return (
-              <div
-                key={emp.id}
-                className="dashboard-card-hover rounded-xl bg-slate-50/80 dark:bg-[#081020] border border-slate-200/80 dark:border-slate-800 p-3.5 space-y-2"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold text-[#0D9488] dark:text-[#2DD4BF] uppercase tracking-wider">
-                    Priority #{idx + 1}
-                  </span>
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[10.5px] font-semibold border ${priority.badge}`}
-                  >
-                    {gap > 0 ? `-${gap}% gap` : priority.label}
-                  </span>
-                </div>
-                <div>
-                  <p className="text-sm font-bold text-[#0B1B3B] dark:text-white truncate">
-                    {emp.name}
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {emp.department} • {emp.performance}% score
-                  </p>
-                </div>
-                <div className="pt-2 border-t border-slate-200/70 dark:border-slate-800 text-xs">
-                  <p className="text-slate-500 dark:text-slate-400">Subject Needing Training:</p>
-                  <p className="font-semibold text-[#0B1B3B] dark:text-[#2DD4BF] mt-0.5 truncate">
-                    {subject}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {['All', ...DEPARTMENT_PERFORMANCE.map((d) => d.name)].map((dept) => (
@@ -359,16 +290,6 @@ export function EmployeeManagementView({ searchQuery = '' }) {
               {dept}
             </button>
           ))}
-          <button
-            type="button"
-            onClick={() => setOnlyNeedsTraining((prev) => !prev)}
-            className={`px-3.5 py-1.5 rounded-xl text-[13px] font-semibold transition-colors cursor-pointer border ${onlyNeedsTraining
-              ? 'bg-[#0D9488] text-white border-[#0D9488]'
-              : 'bg-[#F0FDFA] dark:bg-[#0D9488]/15 text-[#0F766E] dark:text-[#2DD4BF] border-[#CCFBF1] dark:border-[#0D9488]/30 hover:border-[#0D9488]'
-              }`}
-          >
-            Needs More Training ({trainingPriorityList.length})
-          </button>
         </div>
 
         <button
@@ -459,48 +380,118 @@ export function EmployeeManagementView({ searchQuery = '' }) {
                 <th className="py-3.5 px-5">Employee</th>
                 <th className="py-3.5 px-4">Department</th>
                 <th className="py-3.5 px-4">Performance</th>
-                <th className="py-3.5 px-4">Subject Needing Training</th>
-                <th className="py-3.5 px-4">Training Priority</th>
+                <th className="py-3.5 px-4">Identified Skill Gap</th>
                 <th className="py-3.5 px-5">Assigned Training</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-              {filtered.map((emp) => {
-                const priority = getTrainingPriority(emp);
-                return (
-                  <tr
-                    key={emp.id}
-                    className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors"
+              {filtered.map((emp) => (
+                <tr
+                  key={emp.id}
+                  className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors"
+                >
+                  <td className="py-4 px-5 whitespace-nowrap">
+                    <p className="text-[15px] font-semibold text-[#0B1B3B] dark:text-white">
+                      {emp.name}{' '}
+                      <span className="text-xs font-normal text-slate-400">({emp.id})</span>
+                    </p>
+                    <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">{emp.role}</p>
+                  </td>
+                  <td className="py-4 px-4 text-sm font-semibold text-[#0B1B3B] dark:text-slate-200 whitespace-nowrap">
+                    {emp.department}
+                  </td>
+                  <td className="py-4 px-4 text-[15px] font-semibold text-[#0F766E] dark:text-[#2DD4BF] tabular-nums whitespace-nowrap">
+                    {emp.performance}%
+                  </td>
+                  <td className="py-4 px-4 text-sm text-slate-700 dark:text-slate-200 whitespace-nowrap font-medium">
+                    {emp.skillGap}
+                  </td>
+                  <td className="py-4 px-5 text-sm font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                    {emp.training}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Dedicated Table: Employees Needing More Training */}
+      <div className="rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/90 dark:border-slate-800 overflow-hidden shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+        <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-[#F0FDFA] dark:bg-[#0D9488]/15 border border-[#CCFBF1] dark:border-[#0D9488]/30 flex items-center justify-center text-[#0D9488] dark:text-[#2DD4BF]">
+              <GraduationCap className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="text-base font-semibold text-[#0B1B3B] dark:text-white">
+                Employees Needing More Training
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Ranked by skill gap severity, showing each employee and the exact subject needing training
+              </p>
+            </div>
+          </div>
+          <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#F0FDFA] dark:bg-[#0D9488]/15 text-[#0F766E] dark:text-[#2DD4BF] border border-[#CCFBF1] dark:border-[#0D9488]/30">
+            {trainingNeedRows.length} Employees Flagged
+          </span>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-slate-50/80 dark:bg-[#081020] border-b border-slate-100 dark:border-slate-800 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <th className="py-3.5 px-5">Employee</th>
+                <th className="py-3.5 px-4">Department</th>
+                <th className="py-3.5 px-4">Subject Needing Training</th>
+                <th className="py-3.5 px-4">Skill Gap</th>
+                <th className="py-3.5 px-5">Assigned Training</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+              {trainingNeedRows.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={5}
+                    className="py-8 px-5 text-center text-sm text-slate-500 dark:text-slate-400"
                   >
-                    <td className="py-4 px-5 whitespace-nowrap">
-                      <p className="text-[15px] font-semibold text-[#0B1B3B] dark:text-white">
-                        {emp.name}{' '}
-                        <span className="text-xs font-normal text-slate-400">({emp.id})</span>
-                      </p>
-                      <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">{emp.role}</p>
-                    </td>
-                    <td className="py-4 px-4 text-sm font-semibold text-[#0B1B3B] dark:text-slate-200 whitespace-nowrap">
-                      {emp.department}
-                    </td>
-                    <td className="py-4 px-4 text-[15px] font-semibold text-[#0F766E] dark:text-[#2DD4BF] tabular-nums whitespace-nowrap">
-                      {emp.performance}%
-                    </td>
-                    <td className="py-4 px-4 text-sm text-slate-700 dark:text-slate-200 whitespace-nowrap font-medium">
-                      {emp.skillGap}
-                    </td>
-                    <td className="py-4 px-4 whitespace-nowrap">
-                      <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${priority.badge}`}
-                      >
-                        {priority.label}
-                      </span>
-                    </td>
-                    <td className="py-4 px-5 text-sm font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                      {emp.training}
-                    </td>
-                  </tr>
-                );
-              })}
+                    No employees flagged for additional training under the current filter.
+                  </td>
+                </tr>
+              ) : (
+                trainingNeedRows.map((emp) => {
+                  const subject = parseGapSubject(emp.skillGap);
+                  const gap = parseGapPercent(emp.skillGap);
+                  return (
+                    <tr
+                      key={emp.id}
+                      className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors"
+                    >
+                      <td className="py-4 px-5 whitespace-nowrap">
+                        <p className="text-[15px] font-semibold text-[#0B1B3B] dark:text-white">
+                          {emp.name}{' '}
+                          <span className="text-xs font-normal text-slate-400">({emp.id})</span>
+                        </p>
+                        <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">
+                          {emp.role}
+                        </p>
+                      </td>
+                      <td className="py-4 px-4 text-sm font-semibold text-[#0B1B3B] dark:text-slate-200 whitespace-nowrap">
+                        {emp.department}
+                      </td>
+                      <td className="py-4 px-4 text-sm font-semibold text-[#0B1B3B] dark:text-[#2DD4BF] whitespace-nowrap">
+                        {subject}
+                      </td>
+                      <td className="py-4 px-4 text-sm font-semibold text-rose-600 dark:text-rose-400 tabular-nums whitespace-nowrap">
+                        {gap > 0 ? `-${gap}%` : emp.skillGap}
+                      </td>
+                      <td className="py-4 px-5 text-sm font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                        {emp.training}
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
