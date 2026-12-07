@@ -20,6 +20,10 @@ import {
   ShieldCheck,
   UserCheck,
   Home,
+  Sparkles,
+  BarChart3,
+  Target,
+  GraduationCap,
 } from 'lucide-react';
 import { Logo } from '../Logo';
 
@@ -164,13 +168,67 @@ export function LoginScreen({
   };
 
   const inputClass =
-    'w-full pl-10 pr-3.5 py-2.5 text-sm bg-slate-50/70 dark:bg-[#081020] text-[#0F172A] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-300/90 dark:border-slate-700 rounded-xl focus:outline-none focus:bg-white dark:focus:bg-[#0D1A30] focus:ring-2 focus:ring-[#0D9488]/25 focus:border-[#0D9488] transition-all';
+    'w-full pl-10 pr-3.5 py-2.5 text-sm bg-slate-50/90 dark:bg-[#081020] text-[#0F172A] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 border border-slate-200 dark:border-slate-700/90 rounded-xl focus:outline-none focus:bg-white dark:focus:bg-[#0D1A30] focus:ring-2 focus:ring-[#0D9488]/30 focus:border-[#0D9488] transition-all';
 
   const selectClass = `${inputClass} pr-9 appearance-none cursor-pointer`;
 
+  const isAdmin = accountRole === 'admin';
+
+  const roleHighlights = isAdmin
+    ? [
+        {
+          icon: BarChart3,
+          title: 'Workforce KPIs & Skill Heatmaps',
+          desc: 'Monitor department performance and uncover organization-wide skill gaps.',
+          color: 'text-[#2DD4BF] bg-[#0D9488]/20 border-[#2DD4BF]/30',
+        },
+        {
+          icon: Target,
+          title: 'Training Need Intelligence',
+          desc: 'Identify employees needing targeted training by exact subject and gap %.',
+          color: 'text-sky-300 bg-sky-500/20 border-sky-400/30',
+        },
+        {
+          icon: ShieldCheck,
+          title: 'Enterprise Role Governance',
+          desc: 'Manage teams, assign learning tracks, and export executive audit reports.',
+          color: 'text-emerald-300 bg-emerald-500/20 border-emerald-400/30',
+        },
+      ]
+    : [
+        {
+          icon: Target,
+          title: 'Personal Skill Gap Breakdown',
+          desc: 'Benchmark your core competencies directly against your role target.',
+          color: 'text-[#2DD4BF] bg-[#0D9488]/20 border-[#2DD4BF]/30',
+        },
+        {
+          icon: GraduationCap,
+          title: 'Custom Upskilling Roadmap',
+          desc: 'Focus on high-impact modules and track weekly readiness improvements.',
+          color: 'text-sky-300 bg-sky-500/20 border-sky-400/30',
+        },
+        {
+          icon: Sparkles,
+          title: 'AI Career Growth Insights',
+          desc: 'Receive tailored promotion signals and instant AI learning guidance.',
+          color: 'text-emerald-300 bg-emerald-500/20 border-emerald-400/30',
+        },
+      ];
+
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#060E1F] flex flex-col justify-between p-4 sm:p-6">
-      <div className="flex items-center justify-between max-w-5xl w-full mx-auto">
+    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-[#F0FDFA] via-[#F8FAFC] to-[#EFF6FF] dark:from-[#040A17] dark:via-[#060E1F] dark:to-[#071B2E] bg-enterprise-grid flex flex-col justify-between p-4 sm:p-6">
+      {/* Ambient Brand Background Accents */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-28 -left-24 w-96 h-96 rounded-full bg-[#14B8A6]/15 dark:bg-[#0D9488]/15 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-32 -right-24 w-[28rem] h-[28rem] rounded-full bg-[#0EA5E9]/15 dark:bg-[#0EA5E9]/10 blur-3xl"
+      />
+
+      <div className="relative z-10 flex items-center justify-between max-w-5xl w-full mx-auto">
         {onGoHome ? (
           <button
             type="button"
@@ -189,7 +247,7 @@ export function LoginScreen({
             <button
               type="button"
               onClick={onGoHome}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1528] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-[#0D9488] dark:hover:text-[#2DD4BF] hover:border-[#0D9488]/40 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#CCFBF1] dark:border-slate-700 bg-white/90 dark:bg-[#0B1528]/90 backdrop-blur-sm text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:bg-[#F0FDFA] dark:hover:bg-[#0D9488]/20 hover:border-[#0D9488]/50 shadow-2xs transition-all cursor-pointer"
               aria-label="Go to landing page"
               title="Go to landing page"
             >
@@ -200,7 +258,7 @@ export function LoginScreen({
           <button
             type="button"
             onClick={onToggleDarkMode}
-            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1528] text-slate-600 dark:text-slate-300 hover:text-[#0B1B3B] dark:hover:text-[#2DD4BF] cursor-pointer"
+            className="p-2 rounded-xl border border-slate-200/90 dark:border-slate-700 bg-white/90 dark:bg-[#0B1528]/90 backdrop-blur-sm text-slate-600 dark:text-slate-300 hover:text-[#0D9488] dark:hover:text-[#2DD4BF] hover:border-[#0D9488]/40 shadow-2xs transition-all cursor-pointer"
             aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
           >
             {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -209,62 +267,147 @@ export function LoginScreen({
       </div>
 
       <div
-        className={`w-full ${
-          isLogin ? 'max-w-md' : 'max-w-xl'
-        } mx-auto my-8 rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200 dark:border-slate-700 shadow-[0_20px_50px_-15px_rgba(11,27,59,0.12)] p-6 sm:p-8 space-y-5`}
+        className={`relative z-10 w-full ${
+          isLogin ? 'max-w-4xl' : 'max-w-5xl'
+        } mx-auto my-6 sm:my-8 rounded-3xl bg-white/95 dark:bg-[#0B1528]/95 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 shadow-[0_24px_60px_-15px_rgba(11,27,59,0.18)] dark:shadow-[0_24px_60px_-15px_rgba(0,0,0,0.6)] overflow-hidden grid grid-cols-1 lg:grid-cols-12`}
       >
-        {/* Title */}
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-[#0B1B3B] dark:text-white">
-            {isLogin
-              ? 'Sign in to TalentMetric'
-              : step === 1
-              ? 'Register for TalentMetric'
-              : step === 2
-              ? 'Role & Organization'
-              : 'Account Security'}
-          </h1>
-          <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            {isLogin
-              ? 'Choose your account type and sign in to your workspace.'
-              : `Step ${step} of 3 — Create your ${
-                  accountRole === 'admin' ? 'HR Admin' : 'Employee'
-                } account.`}
-          </p>
-        </div>
+        {/* Left Colorful Brand Panel */}
+        <div className="lg:col-span-5 relative overflow-hidden bg-gradient-to-br from-[#0B1B3B] via-[#0F3452] to-[#0D9488] text-white p-7 sm:p-8 flex flex-col justify-between">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full bg-[#2DD4BF]/25 blur-2xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-20 -left-16 w-60 h-60 rounded-full bg-[#38BDF8]/20 blur-2xl"
+          />
 
-        {/* Role Selector (Available on both Login and Register) */}
-        <div className="space-y-1.5">
-          <span className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-            Account Type
-          </span>
-          <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100/90 dark:bg-[#081020] border border-slate-200/80 dark:border-slate-800">
-            <button
-              type="button"
-              onClick={() => setAccountRole('employee')}
-              className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                accountRole === 'employee'
-                  ? 'bg-[#0B1B3B] text-white dark:bg-[#0D9488] shadow-2xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-[#0B1B3B] dark:hover:text-white'
-              }`}
-            >
-              <UserCheck className="w-3.5 h-3.5" />
-              <span>Employee</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setAccountRole('admin')}
-              className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                accountRole === 'admin'
-                  ? 'bg-[#0B1B3B] text-white dark:bg-[#0D9488] shadow-2xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-[#0B1B3B] dark:hover:text-white'
-              }`}
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>HR Admin</span>
-            </button>
+          <div className="relative z-10 space-y-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 backdrop-blur-xs">
+              <span className="w-2 h-2 rounded-full bg-[#2DD4BF] animate-pulse" />
+              <span className="text-[11px] font-semibold tracking-wider uppercase text-[#CCFBF1]">
+                {isAdmin ? 'HR Admin Workspace' : 'Employee Growth Portal'}
+              </span>
+            </div>
+
+            <div className="space-y-2.5">
+              <h2 className="text-2xl sm:text-[26px] font-bold tracking-tight leading-tight text-white">
+                {isAdmin
+                  ? 'Lead workforce readiness with precision.'
+                  : 'Accelerate your skills and career growth.'}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-200/90 leading-relaxed">
+                {isAdmin
+                  ? 'Track live department metrics, pinpoint critical skill gaps, and assign AI-guided training.'
+                  : 'View real-time competency benchmarks, close skill gaps, and level up faster.'}
+              </p>
+            </div>
+
+            <div className="space-y-3 pt-2">
+              {roleHighlights.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    className="flex items-start gap-3 p-3 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs"
+                  >
+                    <div
+                      className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 ${item.color}`}
+                    >
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-white">{item.title}</p>
+                      <p className="text-[11px] text-slate-200/80 leading-snug mt-0.5">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="relative z-10 pt-6 mt-6 border-t border-white/15 flex items-center justify-between text-[11px] text-[#CCFBF1]/90">
+            <span>Enterprise Skill Intelligence</span>
+            <span className="px-2 py-0.5 rounded-full bg-white/10 border border-white/15 font-semibold text-white">
+              Role-Based Access
+            </span>
           </div>
         </div>
+
+        {/* Right Form Panel */}
+        <div className="lg:col-span-7 relative flex flex-col justify-center">
+          <div className="h-1.5 w-full bg-gradient-to-r from-[#0B1B3B] via-[#0D9488] to-[#2DD4BF]" />
+          <div className="p-6 sm:p-8 lg:p-9 space-y-5">
+            {/* Title */}
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h1 className="text-2xl font-bold tracking-tight text-[#0B1B3B] dark:text-white">
+                  {isLogin
+                    ? 'Sign in to TalentMetric'
+                    : step === 1
+                    ? 'Register for TalentMetric'
+                    : step === 2
+                    ? 'Role & Organization'
+                    : 'Account Security'}
+                </h1>
+                <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                  {isLogin
+                    ? 'Choose your account type and sign in to your workspace.'
+                    : `Step ${step} of 3 — Create your ${
+                        isAdmin ? 'HR Admin' : 'Employee'
+                      } account.`}
+                </p>
+              </div>
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
+                  isAdmin
+                    ? 'bg-[#0B1B3B]/5 text-[#0B1B3B] border-[#0B1B3B]/15 dark:bg-[#0D9488]/15 dark:text-[#2DD4BF] dark:border-[#0D9488]/35'
+                    : 'bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4] dark:bg-[#0D9488]/15 dark:text-[#2DD4BF] dark:border-[#0D9488]/35'
+                }`}
+              >
+                {isAdmin ? (
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#2DD4BF]" />
+                ) : (
+                  <UserCheck className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#2DD4BF]" />
+                )}
+                {isAdmin ? 'HR Admin' : 'Employee'}
+              </span>
+            </div>
+
+            {/* Role Selector (Available on both Login and Register) */}
+            <div className="space-y-1.5">
+              <span className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                Account Type
+              </span>
+              <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-[#081020] border border-slate-200/80 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setAccountRole('employee')}
+                  className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                    accountRole === 'employee'
+                      ? 'bg-gradient-to-r from-[#0F766E] to-[#14B8A6] text-white shadow-md shadow-[#0D9488]/25'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-[#0B1B3B] dark:hover:text-white'
+                  }`}
+                >
+                  <UserCheck className="w-3.5 h-3.5" />
+                  <span>Employee</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAccountRole('admin')}
+                  className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                    accountRole === 'admin'
+                      ? 'bg-gradient-to-r from-[#0B1B3B] via-[#13325B] to-[#0D9488] text-white shadow-md shadow-[#0B1B3B]/25'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-[#0B1B3B] dark:hover:text-white'
+                  }`}
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>HR Admin</span>
+                </button>
+              </div>
+            </div>
 
         {/* Stepper for Registration */}
         {!isLogin && (
@@ -323,7 +466,7 @@ export function LoginScreen({
                   Work Email
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Mail className="w-4 h-4 text-[#0D9488] dark:text-[#2DD4BF] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="email"
                     required
@@ -340,7 +483,7 @@ export function LoginScreen({
                   Password
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Lock className="w-4 h-4 text-[#0D9488] dark:text-[#2DD4BF] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
@@ -599,7 +742,7 @@ export function LoginScreen({
             <button
               type="submit"
               form="portal-auth-form"
-              className="flex-1 py-2.5 px-4 text-sm font-semibold text-white bg-[#0B1B3B] hover:bg-[#132852] dark:bg-[#0D9488] dark:hover:bg-[#0F766E] rounded-xl transition-all cursor-pointer inline-flex items-center justify-center gap-2 group"
+              className="flex-1 py-3 px-4 text-sm font-semibold text-white bg-gradient-to-r from-[#0B1B3B] via-[#0F4C5C] to-[#0D9488] hover:from-[#132852] hover:via-[#0F766E] hover:to-[#14B8A6] rounded-xl shadow-lg shadow-[#0D9488]/20 transition-all cursor-pointer inline-flex items-center justify-center gap-2 group"
             >
               <span>
                 {isLogin
@@ -608,7 +751,7 @@ export function LoginScreen({
                   ? 'Continue'
                   : `Register as ${accountRole === 'admin' ? 'HR Admin' : 'Employee'}`}
               </span>
-              <ArrowRight className="w-4 h-4 text-[#14B8A6] dark:text-white transition-transform group-hover:translate-x-0.5" />
+              <ArrowRight className="w-4 h-4 text-[#99F6E4] transition-transform group-hover:translate-x-0.5" />
             </button>
           </div>
 
@@ -628,28 +771,33 @@ export function LoginScreen({
             <button
               type="button"
               onClick={handleApplySample}
-              className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl border text-[11px] transition-all cursor-pointer group ${
+              className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-[11.5px] transition-all cursor-pointer group ${
                 sampleApplied
-                  ? 'bg-[#F0FDFA] border-[#99F6E4] dark:bg-[#0D9488]/15 dark:border-[#0D9488]/40'
-                  : 'bg-slate-50/80 border-slate-200/90 hover:bg-[#F0FDFA]/60 hover:border-[#0D9488]/50 dark:bg-[#081020] dark:border-slate-800 dark:hover:bg-[#0D9488]/10'
+                  ? 'bg-gradient-to-r from-[#F0FDFA] to-[#CCFBF1]/60 border-[#5EEAD4] dark:from-[#0D9488]/25 dark:to-[#0EA5E9]/15 dark:border-[#2DD4BF]/50'
+                  : 'bg-gradient-to-r from-[#F0FDFA]/80 to-[#EFF6FF]/80 border-[#CCFBF1] hover:border-[#0D9488]/60 hover:from-[#CCFBF1]/50 hover:to-[#E0F2FE]/60 dark:from-[#081529] dark:to-[#0A1F2E] dark:border-slate-700 dark:hover:border-[#2DD4BF]/50'
               }`}
             >
-              <span className="text-slate-500 dark:text-slate-400 truncate text-left">
-                Sample ({accountRole === 'admin' ? 'HR Admin' : 'Employee'}):{' '}
-                <span className="font-medium text-[#0B1B3B] dark:text-slate-200">
-                  {currentSample.fullName}
-                </span>{' '}
-                • {isLogin ? currentSample.email : `${currentSample.jobTitle} • ${currentSample.department}`}
+              <span className="flex items-center gap-2 text-slate-600 dark:text-slate-300 truncate text-left">
+                <Sparkles className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#2DD4BF] shrink-0" />
+                <span className="truncate">
+                  Sample ({accountRole === 'admin' ? 'HR Admin' : 'Employee'}):{' '}
+                  <span className="font-semibold text-[#0B1B3B] dark:text-white">
+                    {currentSample.fullName}
+                  </span>{' '}
+                  • {isLogin ? currentSample.email : `${currentSample.jobTitle} • ${currentSample.department}`}
+                </span>
               </span>
-              <span className="shrink-0 font-semibold text-[#0D9488] dark:text-[#2DD4BF] group-hover:underline">
+              <span className="shrink-0 px-2 py-0.5 rounded-md bg-white/90 dark:bg-[#0B1528] border border-[#99F6E4] dark:border-[#0D9488]/40 font-semibold text-[#0F766E] dark:text-[#2DD4BF] group-hover:bg-[#0D9488] group-hover:text-white group-hover:border-[#0D9488] transition-colors">
                 {sampleApplied ? 'Filled ✓' : 'Click to fill'}
               </span>
             </button>
           </div>
+          </div>
+        </div>
         </div>
       </div>
 
-      <p className="text-center text-xs text-slate-400">
+      <p className="relative z-10 text-center text-xs font-medium text-slate-500 dark:text-slate-400">
         TalentMetric • Internal Workforce Analytics Platform
       </p>
     </div>
