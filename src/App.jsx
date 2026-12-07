@@ -697,6 +697,12 @@ export default function App() {
     }
   };
 
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    setAuthInitialMode('login');
+    setActiveView('auth');
+  };
+
   return (
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#060E1F] text-[#0F172A] dark:text-slate-100 transition-colors duration-200">
       <Sidebar
@@ -705,11 +711,7 @@ export default function App() {
         onSelectTab={(tab) => setActiveTab(tab)}
         onGoHome={handleGoHome}
         openComplaintsCount={openComplaintsCount}
-        onLogout={() => {
-          setIsAuthenticated(false);
-          setAuthInitialMode('login');
-          setActiveView('auth');
-        }}
+        onLogout={handleLogout}
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
@@ -728,6 +730,7 @@ export default function App() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           onViewPhoto={() => setPhotoModalOpen(true)}
+          onLogout={handleLogout}
           notifications={activeNotifications}
           readNotificationIds={readNotificationIds}
           onMarkNotificationRead={handleMarkNotificationRead}
